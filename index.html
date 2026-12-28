@@ -341,7 +341,6 @@
       el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    // Parse role/credentials stored as JSON string or legacy format
     function parseStaffRole(roleInput) {
       try {
         if (typeof roleInput === 'string' && roleInput.startsWith('{')) {
@@ -639,13 +638,17 @@
       const loginId = document.getElementById("empLoginIdInput").value.trim();
       const role = document.getElementById("empRoleInput").value;
       const shift = document.getElementById("empShiftInput").value;
-      
-      const existing = state.employees.find(e => parseStaffRole(e.role).loginId === loginId && e.id !== document.getElementById("editEmpId").value);
+
+      const editId = document.getElementById("editEmpId").value;
+      const existingEmp = state.employees.find(emp => emp.id === editId);
+      const existingPass = existingEmp ? parseStaffRole(existingEmp.role).pass : "1234";
+
+      const existing = state.employees.find(e => parseStaffRole(e.role).loginId.toLowerCase() === loginId.toLowerCase() && e.id !== editId);
       if (existing) return showToast("This Login ID already exists.", "error");
 
       const credsObj = JSON.stringify({
         loginId: loginId,
-        pass: "1234",
+        pass: existingPass,
         role: role,
         shift: shift
       });
@@ -653,7 +656,7 @@
       await postSheet({
         type: "save_employee",
         data: {
-          id: document.getElementById("editEmpId").value || "e_" + Date.now(),
+          id: editId || "e_" + Date.now(),
           name: document.getElementById("empNameInput").value.trim(),
           role: credsObj,
           storeCode: document.getElementById("empStoreInput").value.trim().toUpperCase()
@@ -676,6 +679,24 @@
       document.getElementById("empShiftInput").value = creds.shift || "Morning";
       document.getElementById("empStoreInput").value = emp.storeCode;
       document.getElementById("empForm").classList.remove("hidden");
+    };
+
+    window.resetEmpPass = async (id) => {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      const creds = parseStaffRole(emp.role);
+      creds.pass = "1234";
+      await postSheet({
+        type: "save_employee",
+        data: {
+          id: emp.id,
+          name: emp.name,
+          role: JSON.stringify(creds),
+          storeCode: emp.storeCode
+        }
+      });
+      showToast("Password reset to 1234.", "success");
+      setTimeout(fetchSheetData, 800);
     };
 
     window.deleteEmp = async (id) => {
@@ -877,6 +898,7 @@
             <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
             <td class="py-2 text-right space-x-2">
               <button onclick="editEmp('${e.id}')" class="text-orange-400 hover:underline">Edit</button>
+              <button onclick="resetEmpPass('${e.id}')" class="text-amber-400 hover:underline">Reset Pass</button>
               <button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button>
             </td>
           </tr>`;
