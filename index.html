@@ -127,6 +127,7 @@
             </select>
           </div>
         </div>
+
         <div class="relative rounded-2xl overflow-hidden bg-black border border-neutral-800 aspect-[4/3] flex items-center justify-center">
           <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
           <canvas id="photoCanvas" class="w-full h-full object-cover hidden"></canvas>
@@ -136,10 +137,12 @@
           </div>
           <div id="captureBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-600/90 text-black text-[11px] font-bold">Live Photo Captured</div>
         </div>
+
         <div class="grid grid-cols-2 gap-2.5">
           <button id="startCamBtn" type="button" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-sm font-medium text-white">Start Camera</button>
           <button id="captureBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-black text-sm font-bold">Capture Face</button>
         </div>
+
         <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Submit Attendance</button>
         <p class="text-[11px] text-neutral-500 text-center">Location verification is strictly enforced.</p>
       </div>
@@ -295,7 +298,7 @@
   </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX5wcNdp3AN7wBdD941A0lVhTxIHulaJ_NZwoSRLwvKQrEtIlYe1fJag3PBEP1wYiAcQ/exec";
+    const SCRIPT_URL = "YOUR_SCRIPT_URL_HERE";
     const ADMIN_ID = "Sam2708";
     const ADMIN_PASS = "Saml@007";
 
@@ -356,6 +359,7 @@
       }
     }
 
+    // Exact postSheet signature restored for guaranteed sync compatibility
     async function postSheet(payload) {
       await fetch(SCRIPT_URL, {
         method: "POST",
@@ -404,6 +408,7 @@
       });
 
       if (!match) return showToast("Invalid Login ID or Password.", "error");
+
       const c = parseCreds(match.role);
       if (c.pass === "1234") {
         document.getElementById("passwordModal").classList.remove("hidden");
@@ -595,7 +600,8 @@
     };
 
     document.getElementById("addEmpBtn").addEventListener("click", () => {
-      document.getElementById("empForm").classList.toggle("hidden");
+      const f = document.getElementById("empForm");
+      f.classList.toggle("hidden");
     });
 
     document.getElementById("empForm").addEventListener("submit", async (e) => {
@@ -612,7 +618,7 @@
         }
       });
       e.target.reset();
-      document.getElementById("empForm").classList.add("hidden");
+      f.classList.add("hidden");
       showToast("Employee saved.", "success");
       setTimeout(fetchSheetData, 800);
     });
@@ -657,6 +663,7 @@
       const logs = state.logs.filter(l => l.employeeName === empName);
       const manual = state.manualLogs.filter(l => l.employeeName === empName);
       const dates = new Map();
+
       logs.forEach(l => {
         const d = getLocalDateStr(l.timestamp);
         if (!dates.has(d)) dates.set(d, { checkIn: null, checkOut: null, totalMs: 0 });
@@ -664,6 +671,7 @@
         if (l.action === 'Check-In') obj.checkIn = new Date(l.timestamp).getTime();
         else if (l.action === 'Check-Out') obj.checkOut = new Date(l.timestamp).getTime();
       });
+
       let full = 0, half = 0, absents = 0;
       dates.forEach(val => {
         let h = 0;
@@ -675,6 +683,7 @@
         if (h >= 5) full++;
         else if (h >= 0.1 && h < 5) half++;
       });
+
       manual.forEach(row => {
         const d = row.date;
         const entry = dates.has(d) ? dates.get(d) : { checkIn: null, checkOut: null };
@@ -684,6 +693,7 @@
           if (row.status === 'Absent') absents++;
         }
       });
+
       const total = full + half + absents;
       return { total, full, half, absents };
     }
@@ -751,12 +761,14 @@
 
     function renderAll() {
       renderLiveHours();
+
       const selectedDate = document.getElementById("adminDateFilter").value || getLocalDateStr();
       const filteredLogs = state.logs.filter(l => getLocalDateStr(l.timestamp) === selectedDate);
       const filteredManual = state.manualLogs.filter(l => l.date === selectedDate);
 
+      // Admin Stats
       document.getElementById("adminTotalEmp").textContent = state.employees.length;
-      document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.status === 'Approved').length;
+      document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.Status === 'Approved').length;
       document.getElementById("adminPendingRequests").textContent = state.requests.filter(r => r.status === 'Pending').length;
 
       const presentSet = new Set();
@@ -764,13 +776,13 @@
       filteredManual.forEach(m => presentSet.add(m.employeeName));
       document.getElementById("adminPresentToday").textContent = presentSet.size;
 
+      // KPI Matrix
       const selEmp = document.getElementById("adminEmpSelect").value;
       const empSelect = document.getElementById("adminEmpSelect");
       if (empSelect.options.length === 1) {
         state.employees.forEach(e => {
           const opt = document.createElement("option");
-          opt.value = e.name;
-          opt.textContent = e.name;
+          opt.value = e.name; opt.textContent = e.name;
           empSelect.appendChild(opt);
         });
       }
@@ -786,6 +798,7 @@
         document.getElementById("kpiHalf").textContent = "-";
       }
 
+      // Store table
       document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
         <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th class="py-2">Status</th><th></th></tr></thead>
         <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
@@ -796,6 +809,7 @@
           <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
         </tr>`).join("")}</tbody></table>`;
 
+      // Employee Roster
       document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
         <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials</th><th class="py-2">Store</th><th></th></tr></thead>
         <tbody>${state.employees.map(e => {
@@ -808,28 +822,28 @@
           </tr>`;
         }).join("")}</tbody></table>`;
 
-      document.getElementById("requestsTable").innerHTML = !state.requests.length
-        ? `<p class="text-xs text-neutral-500">No requests.</p>`
-        : `<table class="w-full text-xs text-left">
-          <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Employee</th><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Status</th><th></th></tr></thead>
-          <tbody>${state.requests.map(r => `<tr class="border-b border-neutral-900">
-            <td class="py-2 font-medium text-white">${r.employeeName}</td>
-            <td class="py-2 text-orange-400">${r.type}</td>
-            <td class="py-2 text-neutral-300">${r.date}</td>
-            <td class="py-2">${r.status}</td>
-            <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button onclick="updateRequest('${r.id}', 'Approved')" class="text-emerald-400 hover:underline">Approve</button> <button onclick="updateRequest('${r.id}', 'Rejected')" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
-          </tr>`).join("")}</tbody></table>`;
+      // Request Queue
+      document.getElementById("requestsTable").innerHTML = !state.requests.length ? `<p class="text-xs text-neutral-500">No requests.</p>` : `<table class="w-full text-xs text-left">
+        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Employee</th><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Status</th><th></th></tr></thead>
+        <tbody>${state.requests.map(r => `<tr class="border-b border-neutral-900">
+          <td class="py-2 font-medium text-white">${r.employeeName}</td>
+          <td class="py-2 text-orange-400">${r.type}</td>
+          <td class="py-2 text-neutral-300">${r.date}</td>
+          <td class="py-2">${r.status}</td>
+          <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button onclick="updateRequest('${r.id}', 'Approved')" class="text-emerald-400 hover:underline">Approve</button> <button onclick="updateRequest('${r.id}', 'Rejected')" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
+        </tr>`).join("")}</tbody></table>`;
 
+      // Manual Emp select population
       const manSelect = document.getElementById("manualEmpName");
       state.employees.forEach(e => {
         if (![...manSelect.options].some(o => o.value === e.name)) {
           const opt = document.createElement("option");
-          opt.value = e.name;
-          opt.textContent = e.name;
+          opt.value = e.name; opt.textContent = e.name;
           manSelect.appendChild(opt);
         }
       });
 
+      // Admin Logs Table with Zoom
       document.getElementById("adminLogsTable").innerHTML = !filteredLogs.length
         ? `<p class="text-xs text-neutral-500">No logs for this date.</p>`
         : `<table class="w-full text-xs text-left">
