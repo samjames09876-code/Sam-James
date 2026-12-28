@@ -83,7 +83,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
 
   <!-- EMPLOYEE CHECK-IN VIEW -->
   <section id="employeeView" class="hidden space-y-4">
-    <!-- Personalized Welcome Card -->
     <div class="bg-gradient-to-r from-orange-950/40 to-neutral-950 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-between">
       <div>
         <p class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider">Hanumant Logistics</p>
@@ -92,7 +91,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       <span id="clockBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30"></span>
     </div>
 
-    <!-- Dashboard Statistics -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
         <p class="text-[11px] text-neutral-400">Total Worked</p>
@@ -112,7 +110,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       </div>
     </div>
 
-    <!-- Live Camera Check-In Card -->
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-4">
       <h3 class="text-sm font-semibold text-white">Live Camera Check-In</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -145,7 +142,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       <p class="text-[11px] text-neutral-500 text-center">Location verification is strictly enforced.</p>
     </div>
 
-    <!-- Leave & Week Off Request Form -->
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-semibold text-white">Raise Leave / Week Off Request</h3>
       <form id="requestForm" class="space-y-3">
@@ -171,9 +167,20 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
     </div>
   </section>
 
+  <!-- TEAM LEADER STORE-ONLY VIEW -->
+  <section id="tlStoreView" class="hidden space-y-4">
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-bold text-white">Team Leader Console</h2>
+        <p class="text-xs text-neutral-400">Manage Store Codes & Geofence Rules.</p>
+      </div>
+      <span id="tlBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30">Team Leader</span>
+    </div>
+    <div id="tlStoreHost"></div>
+  </section>
+
   <!-- ADMIN VIEW -->
   <section id="adminView" class="hidden space-y-5">
-    <!-- Admin Header / Date Filter -->
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-base font-bold text-white">Admin Console</h2>
@@ -185,7 +192,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       </div>
     </div>
 
-    <!-- Overall & Employee-wise Dashboard -->
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
       <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
         <p class="text-[11px] text-neutral-400">Total Employees</p>
@@ -205,7 +211,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       </div>
     </div>
 
-    <!-- Filterable Employee KPI Matrix -->
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-white">Employee Attendance Dashboard</h3>
@@ -220,7 +225,6 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       </div>
     </div>
 
-    <!-- Employee-wise Live Login Hours -->
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-white">Live Login Hours (Today)</h3>
@@ -229,8 +233,25 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       <div id="liveHoursTable" class="overflow-x-auto"></div>
     </div>
 
-    <!-- EMPLOYEE ROSTER (Static Store Codes) -->
-    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+    <!-- STORE CODES & GEOFENCE RULES -->
+    <div id="storeGeofenceSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">Store Codes & Geofence Rules</h3>
+      <p class="text-xs text-neutral-400">Team Leaders can add or delete locations. All changes require Admin Approval.</p>
+      <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <input type="hidden" id="editStoreId" />
+        <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeLatInput" type="number" step="any" placeholder="Latitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeStatus" type="hidden" value="Approved" />
+        <button type="submit" class="col-span-2 sm:col-span-2 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Store</button>
+      </form>
+      <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-400 hover:underline">+ Fill my current GPS coordinates</button>
+      <div id="storesTable" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- EMPLOYEE ROSTER -->
+    <div id="employeeRosterSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-white">Employee Roster</h3>
         <button id="addEmpBtn" class="text-xs text-orange-400 hover:underline">+ Add Staff</button>
@@ -258,14 +279,12 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       <div id="employeesTable" class="overflow-x-auto"></div>
     </div>
 
-    <!-- LEAVE & WEEK OFF REQUESTS QUEUE -->
-    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+    <div id="requestsSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-semibold text-white">Leave & Week Off Change Queue</h3>
       <div id="requestsTable" class="overflow-x-auto"></div>
     </div>
 
-    <!-- MANUAL ATTENDANCE INJECTION -->
-    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+    <div id="manualOverrideSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-semibold text-white">Manual Admin Override</h3>
       <form id="manualAttendanceForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <select id="manualEmpName" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
@@ -282,8 +301,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       </form>
     </div>
 
-    <!-- ALL LOGS TABLE WITH CLICK-TO-ZOOM -->
-    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+    <div id="adminLogsSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-semibold text-white">All Employee Attendance Logs</h3>
       <div id="adminLogsTable" class="overflow-x-auto"></div>
     </div>
@@ -298,6 +316,18 @@ let state = { stores: [], employees: [], logs: [], manualLogs: [], requests: [] 
 let currentUser = null;
 let mediaStream = null;
 let capturedPhotoData = null;
+
+function getNormalizedRole(user) {
+  return String(user?.role || "").trim().toLowerCase();
+}
+
+function isTeamLeader(user) {
+  return Boolean(user && !user.isAdmin && getNormalizedRole(user) === "team leader");
+}
+
+function canManageStores(user) {
+  return Boolean(user && (user.isAdmin || isTeamLeader(user)));
+}
 
 function getLocalDateStr(dateInput = new Date()) {
   const d = new Date(dateInput);
@@ -332,22 +362,38 @@ function parseStaffRole(roleInput) {
 async function fetchSheetData() {
   const statusEl = document.getElementById("syncStatus");
   statusEl.textContent = "Syncing...";
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(SCRIPT_URL);
-    const data = await res.json();
-    if (data.ok) {
-      state = {
-        stores: (data.stores || []).filter(s => !s.status || String(s.status).trim() === "" || String(s.status).trim().toLowerCase() === "approved"),
-        employees: data.employees || [],
-        logs: data.logs || [],
-        manualLogs: data.manualLogs || [],
-        requests: data.requests || []
-      };
-      statusEl.textContent = `Synced · ${state.logs.length} logs`;
-      renderAll();
+    const res = await fetch(SCRIPT_URL, { cache: "no-store", signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
     }
-  } catch {
-    statusEl.textContent = "Sync error";
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error("Invalid JSON (check Apps Script access)");
+    }
+    if (!data || data.ok !== true) {
+      throw new Error(data?.error || "Sheet response ok=false");
+    }
+    state = {
+      stores: (data.stores || []).filter(s => !s.status || String(s.status).trim() === "" || String(s.status).trim().toLowerCase() === "approved"),
+      employees: data.employees || [],
+      logs: data.logs || [],
+      manualLogs: data.manualLogs || [],
+      requests: data.requests || []
+    };
+    statusEl.textContent = `Synced · ${state.logs.length} logs`;
+    renderAll();
+  } catch (err) {
+    const reason = err?.name === "AbortError" ? "Timeout" : (err?.message || "Network/CORS error");
+    console.error("fetchSheetData failed:", err);
+    statusEl.textContent = `Sync error: ${reason}`;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -434,12 +480,37 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
   updateView();
 });
 
+function syncStoreSectionPlacement() {
+  const storeSection = document.getElementById("storeGeofenceSection");
+  const tlHost = document.getElementById("tlStoreHost");
+  const adminView = document.getElementById("adminView");
+  const rosterSection = document.getElementById("employeeRosterSection");
+  if (!storeSection || !tlHost || !adminView || !rosterSection) return;
+
+  if (isTeamLeader(currentUser)) {
+    if (storeSection.parentElement !== tlHost) tlHost.appendChild(storeSection);
+  } else if (storeSection.parentElement !== adminView) {
+    adminView.insertBefore(storeSection, rosterSection);
+  }
+}
+
 function updateView() {
+  const isAdmin = Boolean(currentUser?.isAdmin);
+  const tl = isTeamLeader(currentUser);
+
   document.getElementById("loginView").classList.toggle("hidden", !!currentUser);
-  document.getElementById("employeeView").classList.toggle("hidden", !currentUser || currentUser.isAdmin);
-  document.getElementById("adminView").classList.toggle("hidden", !currentUser || !currentUser.isAdmin);
+  document.getElementById("employeeView").classList.toggle("hidden", !currentUser || isAdmin);
+  document.getElementById("tlStoreView").classList.toggle("hidden", !tl);
+  document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
   document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
-  if (currentUser && currentUser.isAdmin) renderAll();
+
+  const storeSection = document.getElementById("storeGeofenceSection");
+  if (storeSection) {
+    storeSection.classList.toggle("hidden", !canManageStores(currentUser));
+  }
+
+  syncStoreSectionPlacement();
+  if (canManageStores(currentUser)) renderAll();
 }
 
 const video = document.getElementById("cameraVideo");
@@ -560,6 +631,7 @@ document.getElementById("useCurrentLocBtn").addEventListener("click", async () =
 
 document.getElementById("storeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!canManageStores(currentUser)) return showToast("Permission denied.", "error");
   const code = document.getElementById("storeCodeInput").value.trim().toUpperCase();
   const lat = parseFloat(document.getElementById("storeLatInput").value);
   const lng = parseFloat(document.getElementById("storeLngInput").value);
@@ -590,6 +662,7 @@ document.getElementById("storeForm").addEventListener("submit", async (e) => {
 });
 
 window.deleteStore = async (id) => {
+  if (!canManageStores(currentUser)) return showToast("Permission denied.", "error");
   await postSheet({ type: "delete_store", id });
   showToast("Store deleted.");
   setTimeout(fetchSheetData, 800);
@@ -612,6 +685,7 @@ document.getElementById("addEmpBtn").addEventListener("click", () => {
 
 document.getElementById("empForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!currentUser?.isAdmin) return showToast("Admin only.", "error");
   const loginId = document.getElementById("empLoginIdInput").value.trim();
   const role = document.getElementById("empRoleInput").value;
   const shift = document.getElementById("empShiftInput").value;
@@ -637,6 +711,7 @@ document.getElementById("empForm").addEventListener("submit", async (e) => {
 });
 
 window.editEmp = async (id) => {
+  if (!currentUser?.isAdmin) return;
   const emp = state.employees.find(e => e.id === id);
   if (!emp) return;
   const creds = parseStaffRole(emp.role);
@@ -650,6 +725,7 @@ window.editEmp = async (id) => {
 };
 
 window.resetEmpPass = async (id) => {
+  if (!currentUser?.isAdmin) return;
   const emp = state.employees.find(e => e.id === id);
   if (!emp) return;
   const creds = parseStaffRole(emp.role);
@@ -663,12 +739,14 @@ window.resetEmpPass = async (id) => {
 };
 
 window.deleteEmp = async (id) => {
+  if (!currentUser?.isAdmin) return;
   await postSheet({ type: "delete_employee", id });
   showToast("Employee deleted.");
   setTimeout(fetchSheetData, 800);
 };
 
 window.updateRequest = async (id, status) => {
+  if (!currentUser?.isAdmin) return;
   await postSheet({ type: "update_request", id, status });
   showToast(`Request ${status}.`);
   setTimeout(fetchSheetData, 800);
@@ -676,6 +754,7 @@ window.updateRequest = async (id, status) => {
 
 document.getElementById("manualAttendanceForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!currentUser?.isAdmin) return;
   await postSheet({
     type: "save_manualLog",
     data: {
@@ -784,7 +863,39 @@ function renderLiveHours() {
   </table>`;
 }
 
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  if (!state.logs.length) return showToast("No logs to export.", "error");
+  const headers = ["Timestamp", "Employee", "Store", "Action", "Lat", "Lng", "Distance(m)", "Geofence"];
+  const rows = state.logs.map(l => [
+    new Date(l.timestamp).toLocaleString().replace(/,/g, ""),
+    l.employeeName,
+    l.storeCode,
+    l.action,
+    l.lat,
+    l.lng,
+    l.distanceM ?? "",
+    l.geofenceStatus
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
+  a.download = `hanumant-attendance-${getLocalDateStr()}.csv`;
+  a.click();
+});
+
 function renderAll() {
+  document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th class="py-2">Status</th><th></th></tr></thead>
+    <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
+      <td class="py-2 font-semibold text-orange-400">${s.code}</td>
+      <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
+      <td class="py-2 text-neutral-300">${s.radius}m</td>
+      <td class="py-2">${s.status}</td>
+      <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+
+  if (!currentUser?.isAdmin) return;
+
   renderLiveHours();
   const selectedDate = document.getElementById("adminDateFilter").value || getLocalDateStr();
   const filteredLogs = state.logs.filter(l => getLocalDateStr(l.timestamp) === selectedDate);
