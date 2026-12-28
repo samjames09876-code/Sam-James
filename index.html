@@ -359,7 +359,6 @@
       }
     }
 
-    // Exact postSheet signature restored for guaranteed sync compatibility
     async function postSheet(payload) {
       await fetch(SCRIPT_URL, {
         method: "POST",
@@ -485,7 +484,8 @@
       canvas.width = targetW;
       canvas.height = Math.round((video.videoHeight || 480) * scale);
       canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      capturedPhotoData = canvas.toDataURL("image/jpeg", 0.55);
+      // Photo quality lowered to 30% to prevent sync timeout issues
+      capturedPhotoData = canvas.toDataURL("image/jpeg", 0.3);
       video.classList.add("hidden");
       canvas.classList.remove("hidden");
       captureBadge.classList.remove("hidden");
@@ -506,6 +506,7 @@
       if (hasToday) return showToast(`You have already submitted ${action} today.`, "error");
 
       const btn = document.getElementById("submitAttendanceBtn");
+      // Disable button immediately to prevent double submissions
       btn.disabled = true;
       btn.textContent = "Submitting...";
       try {
@@ -768,7 +769,7 @@
 
       // Admin Stats
       document.getElementById("adminTotalEmp").textContent = state.employees.length;
-      document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.Status === 'Approved').length;
+      document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.status === 'Approved').length;
       document.getElementById("adminPendingRequests").textContent = state.requests.filter(r => r.status === 'Pending').length;
 
       const presentSet = new Set();
@@ -847,16 +848,127 @@
       document.getElementById("adminLogsTable").innerHTML = !filteredLogs.length
         ? `<p class="text-xs text-neutral-500">No logs for this date.</p>`
         : `<table class="w-full text-xs text-left">
-          <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
-          <tbody>${filteredLogs.map(l => `<tr class="border-b border-neutral-900">
-            <td class="py-2 pr-2 cursor-pointer" onclick="showPhoto('${l.photo}', '${l.employeeName} - ${l.timestamp}')">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80" />` : "—"}</td>
-            <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
-            <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-neutral-400">${new Date(l.timestamp).toLocaleString()}</div></td>
-            <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null ? `(${l.distanceM}m)` : ""}</span></td>
-          </tr>`).join("")}</tbody></table>`;
-    }
+          <thead class="text-neutral-401, 0.40)` or rgba(0, 0, 0, 0.20) --> */
+        backdropFilter: 'blur(4px)',
+        zIndex: 9999,
+      }}
+    >
+      <Box
+        onClick={(e) => e.stopPropagation()}
+        sx={{
+          width: { xs: '92%', sm: '480px' },
+          bgcolor: '#FFFFFF',
+          borderRadius: 2,
+          boxShadow: '0 20px 25px -5px rgba(0,0,0,0.3)',
+          p: 0,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Header */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid #E2E8F0',
+            px: 3,
+            py: 2.5,
+            bgcolor: '#FAFAFA',
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <CalendarMonthIcon sx={{ color: '#C0392B' }} />
+            <Typography variant="h6" fontWeight={700} color="#0F172A">
+              Edit Appointment
+            </Typography>
+          </Box>
+          <IconButton
+            onClick={onClose}
+            size="small"
+            sx={{ color: '#64748B', '&:hover': { color: '#0F172A' } }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </Box>
 
-    fetchSheetData();
-  </script>
-</body>
-</html>
+        {/* Content */}
+        <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <TextField
+            label="Client Name"
+            name="clientName"
+            value={formData.clientName}
+            onChange={onChange}
+            fullWidth
+            required
+            size="small"
+          />
+
+          <TextField
+            label="Service Title"
+            name="serviceTitle"
+            value={formData.serviceTitle}
+            onChange={onChange}
+            fullWidth
+            required
+            size="small"
+          />
+
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <TextField
+              label="Date"
+              type="date"
+              name="date"
+              value={formData.date}
+              onChange={onChange}
+              fullWidth
+              required
+              InputLabelProps={{ shrink: true }}
+              size="small"
+            />
+            <TextField
+              label="Time"
+              type="time"
+              name="time"
+              value={formData.time}
+              onChange={onChange}
+              fullWidth
+              required
+              size="small"
+            />
+          </Box>
+
+          <TextField
+            label="Room Code"
+            name="roomCode"
+            value={formData.roomCode}
+            onChange={onChange}
+            fullWidth
+            size="small"
+          />
+
+          <Typography variant="caption" color="text.secondary">
+            *All changes will sync to Google Calendar and trigger notifications for client.
+          </Typography>
+
+          <Button
+            variant="contained"
+            fullWidth
+            sx={{
+              bgcolor: '#0F172A',
+              color: '#FFFFFF',
+              py: 1.5,
+              fontWeight: 600,
+              '&:hover': { bgcolor: '#C0392B' },
+              borderRadius: '24px',
+              mt: 1,
+            }}
+            onClick={onSave}
+          >
+            Save Changes
+          </Button>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+,empty_file:false,overwrite:true,path:src/components/EditAppointmentModal.tsx}
