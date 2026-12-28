@@ -172,7 +172,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
     <div class="bg-neutral-950 border neon-border rounded-2xl p-4 flex items-center justify-between">
       <div>
         <h2 class="text-base font-bold text-white">Team Leader Console</h2>
-        <p class="text-xs text-neutral-400">Manage Store Codes & Geofence Rules.</p>
+        <p class="text-xs text-neutral-400">Add one Store Code & Geofence Rule at a time.</p>
       </div>
       <span id="tlBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30">Team Leader</span>
     </div>
@@ -236,7 +236,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
     <!-- STORE CODES & GEOFENCE RULES -->
     <div id="storeGeofenceSection" class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-semibold text-white">Store Codes & Geofence Rules</h3>
-      <p class="text-xs text-neutral-400">Team Leaders can add or delete locations. All changes require Admin Approval.</p>
+      <p id="storeRuleHint" class="text-xs text-neutral-400">Add one store at a time. All changes require Admin Approval.</p>
       <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
         <input type="hidden" id="editStoreId" />
         <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
@@ -244,7 +244,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
         <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
         <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
         <input id="storeStatus" type="hidden" value="Approved" />
-        <button type="submit" class="col-span-2 sm:col-span-2 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Store</button>
+        <button id="saveStoreBtn" type="submit" class="col-span-2 sm:col-span-2 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-black text-xs font-bold">Save Store</button>
       </form>
       <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-400 hover:underline">+ Fill my current GPS coordinates</button>
       <div id="storesTable" class="overflow-x-auto"></div>
@@ -366,9 +366,7 @@ async function fetchSheetData() {
   const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(SCRIPT_URL, { cache: "no-store", signal: controller.signal });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     let data;
     try {
@@ -376,9 +374,7 @@ async function fetchSheetData() {
     } catch {
       throw new Error("Invalid JSON (check Apps Script access)");
     }
-    if (!data || data.ok !== true) {
-      throw new Error(data?.error || "Sheet response ok=false");
-    }
+    if (!data || data.ok !== true) throw new Error(data?.error || "Sheet response ok=false");
     state = {
       stores: (data.stores || []).filter(s => !s.status || String(s.status).trim() === "" || String(s.status).trim().toLowerCase() === "approved"),
       employees: data.employees || [],
@@ -485,12 +481,15 @@ function syncStoreSectionPlacement() {
   const tlHost = document.getElementById("tlStoreHost");
   const adminView = document.getElementById("adminView");
   const rosterSection = document.getElementById("employeeRosterSection");
+  const hintEl = document.getElementById("storeRuleHint");
   if (!storeSection || !tlHost || !adminView || !rosterSection) return;
 
   if (isTeamLeader(currentUser)) {
     if (storeSection.parentElement !== tlHost) tlHost.appendChild(storeSection);
+    if (hintEl) hintEl.textContent = "Add one store at a time. Delete is restricted to Admins.";
   } else if (storeSection.parentElement !== adminView) {
     adminView.insertBefore(storeSection, rosterSection);
+    if (hintEl) hintEl.textContent = "Add or manage one store at a time. All changes require Admin Approval.";
   }
 }
 
@@ -632,6 +631,9 @@ document.getElementById("useCurrentLocBtn").addEventListener("click", async () =
 document.getElementById("storeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!canManageStores(currentUser)) return showToast("Permission denied.", "error");
+  const saveBtn = document.getElementById("saveStoreBtn");
+  if (saveBtn?.disabled) return;
+
   const code = document.getElementById("storeCodeInput").value.trim().toUpperCase();
   const lat = parseFloat(document.getElementById("storeLatInput").value);
   const lng = parseFloat(document.getElementById("storeLngInput").value);
@@ -641,28 +643,32 @@ document.getElementById("storeForm").addEventListener("submit", async (e) => {
     return showToast("Enter valid code, latitude, longitude, and radius.", "error");
   }
 
-  const editId = document.getElementById("editStoreId").value;
-  await postSheet({
-    type: "save_store",
-    data: {
-      id: editId || "s_" + Date.now(),
-      code,
-      lat,
-      lng,
-      radius,
-      status: document.getElementById("storeStatus").value || "Approved"
-    }
-  });
-
-  e.target.reset();
-  document.getElementById("editStoreId").value = "";
-  document.getElementById("storeStatus").value = "Approved";
-  showToast("Store submitted for processing.", "success");
-  setTimeout(fetchSheetData, 1500);
+  const editId = currentUser?.isAdmin ? document.getElementById("editStoreId").value : "";
+  if (saveBtn) saveBtn.disabled = true;
+  try {
+    await postSheet({
+      type: "save_store",
+      data: {
+        id: editId || "s_" + Date.now(),
+        code,
+        lat,
+        lng,
+        radius,
+        status: document.getElementById("storeStatus").value || "Approved"
+      }
+    });
+    e.target.reset();
+    document.getElementById("editStoreId").value = "";
+    document.getElementById("storeStatus").value = "Approved";
+    showToast("Store submitted for processing.", "success");
+    setTimeout(fetchSheetData, 1500);
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
 });
 
 window.deleteStore = async (id) => {
-  if (!canManageStores(currentUser)) return showToast("Permission denied.", "error");
+  if (!currentUser?.isAdmin) return showToast("Admin only.", "error");
   await postSheet({ type: "delete_store", id });
   showToast("Store deleted.");
   setTimeout(fetchSheetData, 800);
@@ -882,17 +888,30 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
   a.click();
 });
 
-function renderAll() {
+function renderStoresTable() {
+  const canDelete = Boolean(currentUser?.isAdmin);
   document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
-    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th class="py-2">Status</th><th></th></tr></thead>
+    <thead class="text-neutral-400 border-b border-neutral-800">
+      <tr>
+        <th class="py-2">Code</th>
+        <th class="py-2">Coords</th>
+        <th class="py-2">Radius</th>
+        <th class="py-2">Status</th>
+        ${canDelete ? '<th class="py-2 text-right">Action</th>' : ""}
+      </tr>
+    </thead>
     <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
       <td class="py-2 font-semibold text-orange-400">${s.code}</td>
       <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
       <td class="py-2 text-neutral-300">${s.radius}m</td>
       <td class="py-2">${s.status}</td>
-      <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
+      ${canDelete ? `<td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>` : ""}
     </tr>`).join("")}</tbody>
   </table>`;
+}
+
+function renderAll() {
+  renderStoresTable();
 
   if (!currentUser?.isAdmin) return;
 
