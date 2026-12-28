@@ -3,141 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Hanumant Logistics — Attendance System</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-black text-neutral-100 min-h-screen font-sans pb-16">
-  <header class="sticky top-0 z-30 bg-neutral-950/95 backdrop-blur border-b border-orange-500/20 px-4 py-3">
-    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans pb-16">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-orange-200 px-4 py-3 shadow-sm">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/40 flex items-center justify-center text-orange-500 font-bold text-sm">HL</div>
+        <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-400/50 flex items-center justify-center text-orange-600 font-bold text-sm">HL</div>
         <div>
-          <h1 class="text-sm font-bold leading-tight text-white">Hanumant Logistics</h1>
-          <p id="syncStatus" class="text-[11px] text-neutral-400">Connecting to Google Sheet...</p>
+          <h1 class="text-sm font-bold leading-tight text-slate-900">Hanumant Logistics</h1>
+          <p id="syncStatus" class="text-[11px] text-slate-500">Connecting to Google Sheet...</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <button id="refreshBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs text-orange-400">Sync</button>
-        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-orange-950 hover:bg-orange-900 border border-orange-700 text-xs text-orange-200">Logout</button>
+        <button id="refreshBtn" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs text-orange-600 font-medium">Sync</button>
+        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-300 text-xs text-orange-700 font-medium">Logout</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border"></div>
 
     <!-- LOGIN SCREEN -->
-    <section id="loginView" class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-5 space-y-4 max-w-md mx-auto mt-6 shadow-lg shadow-orange-950/20">
+    <section id="loginView" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 max-w-md mx-auto mt-6 shadow-sm">
       <div class="text-center space-y-1">
-        <h2 class="text-lg font-bold text-white">Sign In</h2>
-        <p class="text-xs text-neutral-400">Enter your Employee Login ID & Password</p>
+        <h2 class="text-lg font-bold text-slate-900">Sign In</h2>
+        <p class="text-xs text-slate-500">Enter your Employee Login ID &amp; Password</p>
       </div>
       <form id="loginForm" class="space-y-3">
         <div>
-          <label class="block text-xs text-neutral-400 mb-1">Login ID</label>
-          <input id="loginIdInput" type="text" required placeholder="Enter Login ID" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <label class="block text-xs text-slate-600 mb-1">Login ID</label>
+          <input id="loginIdInput" type="text" required placeholder="Enter Login ID" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500" />
         </div>
         <div>
-          <label class="block text-xs text-neutral-400 mb-1">Password</label>
-          <input id="loginPassInput" type="password" required placeholder="Enter password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <label class="block text-xs text-slate-600 mb-1">Password</label>
+          <input id="loginPassInput" type="password" required placeholder="Enter password" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Login</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold shadow-sm">Login</button>
       </form>
     </section>
 
     <!-- EMPLOYEE CHECK-IN VIEW -->
     <section id="employeeView" class="hidden space-y-4">
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-semibold text-white">Live Camera Check-In</h2>
-            <p id="loggedUserText" class="text-xs text-neutral-400"></p>
+            <h2 class="text-base font-semibold text-slate-900">Live Camera Check-In</h2>
+            <p id="loggedUserText" class="text-xs text-slate-500"></p>
           </div>
-          <span id="clockBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30"></span>
+          <span id="clockBadge" class="text-xs font-mono text-orange-700 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200 font-semibold"></span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Store Code (Editable)</label>
-            <input id="checkInStoreCode" type="text" required placeholder="Enter Store Code (e.g. TBT5)" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm uppercase text-white focus:outline-none focus:border-orange-500" />
+            <label class="block text-xs text-slate-600 mb-1">Store Code (Editable)</label>
+            <input id="checkInStoreCode" type="text" required placeholder="Enter Store Code (e.g. TBT5)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm uppercase text-slate-900 focus:outline-none focus:border-orange-500" />
           </div>
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Action</label>
-            <select id="checkInAction" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+            <label class="block text-xs text-slate-600 mb-1">Action</label>
+            <select id="checkInAction" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500">
               <option value="Check-In">Check-In</option>
               <option value="Check-Out">Check-Out</option>
             </select>
           </div>
         </div>
-        <div class="relative rounded-2xl overflow-hidden bg-black border border-neutral-800 aspect-[4/3] flex items-center justify-center">
+        <div class="relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-300 aspect-[4/3] flex items-center justify-center">
           <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
           <canvas id="photoCanvas" class="w-full h-full object-cover hidden"></canvas>
           <div id="cameraPlaceholder" class="text-center p-6 space-y-2">
             <div class="text-3xl">📷</div>
-            <p class="text-xs text-neutral-400">Tap <span class="text-orange-400 font-medium">Start Camera</span> to capture your live selfie.</p>
+            <p class="text-xs text-slate-600">Tap <span class="text-orange-600 font-semibold">Start Camera</span> to capture your live selfie.</p>
           </div>
-          <div id="captureBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-600/90 text-black text-[11px] font-bold">Live Photo Captured</div>
+          <div id="captureBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-bold shadow">Live Photo Captured</div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="startCamBtn" type="button" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-sm font-medium text-white">Start Camera</button>
-          <button id="captureBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-black text-sm font-bold">Capture Face</button>
+          <button id="startCamBtn" type="button" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-sm font-semibold text-slate-900">Start Camera</button>
+          <button id="captureBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-white text-sm font-bold">Capture Face</button>
         </div>
-        <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Submit Attendance</button>
-        <p class="text-[11px] text-neutral-500 text-center">Location access is required when submitting attendance.</p>
+        <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold shadow-sm">Submit Attendance</button>
+        <p id="gpsStatusText" class="text-[11px] text-slate-500 text-center">Live GPS location and photo are captured on submit (requires HTTPS).</p>
       </div>
     </section>
 
     <!-- ADMIN VIEW -->
     <section id="adminView" class="hidden space-y-5">
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div>
-          <h2 class="text-base font-semibold text-white">Admin Console (All Employees Live)</h2>
-          <p class="text-xs text-neutral-400">Live hours auto-refresh every 30s from Google Sheet.</p>
+          <h2 class="text-base font-semibold text-slate-900">Admin Console (All Employees Live)</h2>
+          <p class="text-xs text-slate-500">Grouped by Login ID • Total Login Days • Today's Live Hours • Daily Login &amp; Logout</p>
         </div>
-        <button id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-black">Export CSV</button>
+        <button id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-white">Export CSV</button>
       </div>
 
-      <!-- EMPLOYEE-WISE LIVE LOGIN HOURS -->
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 space-y-3">
+      <!-- PER-LOGIN ID SUMMARY & DAILY HISTORY -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-white">Employee-wise Live Login Hours (Today)</h3>
-          <span class="text-[11px] text-orange-400 font-semibold">● Live</span>
+          <h3 class="text-sm font-semibold text-slate-900">Per-Login ID Summary &amp; Daily Login / Logout</h3>
+          <span class="text-[11px] text-orange-600 font-semibold">● Live</span>
         </div>
         <div id="liveHoursTable" class="overflow-x-auto"></div>
       </div>
 
       <!-- STORE CODES -->
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Store Codes & Geofence Rules</h3>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <h3 class="text-sm font-semibold text-slate-900">Store Codes &amp; Geofence Rules</h3>
         <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <input type="hidden" id="editStoreId" />
-          <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeLatInput" type="number" step="any" placeholder="Latitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save</button>
+          <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="storeLatInput" type="number" step="any" placeholder="Latitude" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold">Save</button>
         </form>
-        <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-400 hover:underline">+ Fill my current GPS coordinates</button>
+        <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-600 font-medium hover:underline">+ Fill my current GPS coordinates</button>
         <div id="storesTable" class="overflow-x-auto"></div>
       </div>
 
       <!-- EMPLOYEE ROSTER -->
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Employee Roster</h3>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <h3 class="text-sm font-semibold text-slate-900">Employee Roster</h3>
         <form id="empForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
           <input type="hidden" id="editEmpId" />
-          <input id="empNameInput" type="text" placeholder="Full Name" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="empLoginIdInput" type="text" placeholder="Login ID" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="empPassInput" type="text" placeholder="Password" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="empStoreInput" type="text" placeholder="Store Code" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
-          <button type="submit" class="py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save</button>
+          <input id="empNameInput" type="text" placeholder="Full Name" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="empLoginIdInput" type="text" placeholder="Login ID" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="empPassInput" type="text" placeholder="Password" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-orange-500" />
+          <input id="empStoreInput" type="text" placeholder="Store Code" required class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase text-slate-900 focus:outline-none focus:border-orange-500" />
+          <button type="submit" class="py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold">Save</button>
         </form>
         <div id="employeesTable" class="overflow-x-auto"></div>
       </div>
 
       <!-- LOGS -->
-      <div class="bg-neutral-950 border border-orange-500/25 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">All Employee Attendance Logs</h3>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <h3 class="text-sm font-semibold text-slate-900">All Employee Attendance Logs</h3>
         <div id="adminLogsTable" class="overflow-x-auto"></div>
       </div>
     </section>
@@ -161,15 +161,28 @@
       return `${y}-${m}-${day}`;
     }
 
+    function formatTimeOnly(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
     function showToast(msg, type = "info") {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border " +
         (type === "error"
-          ? "bg-red-950 border-red-700 text-red-200"
+          ? "bg-red-50 border-red-300 text-red-700"
           : type === "success"
-          ? "bg-orange-950 border-orange-500 text-orange-200"
-          : "bg-neutral-900 border-neutral-700 text-neutral-100");
+          ? "bg-orange-50 border-orange-300 text-orange-800"
+          : "bg-white border-slate-300 text-slate-900");
       el.classList.remove("hidden");
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
@@ -181,6 +194,20 @@
         return { loginId: id.trim(), pass: pass.trim() };
       }
       return { loginId: (roleStr || "emp").trim().toLowerCase(), pass: "1234" };
+    }
+
+    function resolveLoginId(log) {
+      if (log.loginId) return String(log.loginId).trim();
+      if (log.role && log.role.includes("|")) {
+        const id = parseCreds(log.role).loginId;
+        if (id) return id;
+      }
+      const emp = state.employees.find(e => e.name === log.employeeName);
+      if (emp) {
+        const id = parseCreds(emp.role).loginId;
+        if (id) return id;
+      }
+      return log.employeeName || "Unknown";
     }
 
     async function fetchSheetData() {
@@ -240,9 +267,16 @@
       });
 
       if (!match) return showToast("Invalid Login ID or Password.", "error");
-      currentUser = { isAdmin: false, name: match.name, role: match.role, storeCode: match.storeCode };
+      const creds = parseCreds(match.role);
+      currentUser = {
+        isAdmin: false,
+        loginId: creds.loginId || id,
+        name: match.name,
+        role: match.role,
+        storeCode: match.storeCode
+      };
       document.getElementById("checkInStoreCode").value = match.storeCode || "";
-      document.getElementById("loggedUserText").textContent = `Logged in as: ${match.name}`;
+      document.getElementById("loggedUserText").textContent = `Logged in as: ${match.name} (${currentUser.loginId})`;
       updateView();
     });
 
@@ -291,18 +325,18 @@
         captureBtn.disabled = false;
         capturedPhotoData = null;
       } catch {
-        showToast("Camera permission denied.", "error");
+        showToast("Camera permission denied or unavailable.", "error");
       }
     });
 
     captureBtn.addEventListener("click", () => {
       if (!mediaStream) return;
-      const targetW = 240;
+      const targetW = 320;
       const scale = targetW / (video.videoWidth || 640);
       canvas.width = targetW;
       canvas.height = Math.round((video.videoHeight || 480) * scale);
       canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      capturedPhotoData = canvas.toDataURL("image/jpeg", 0.55);
+      capturedPhotoData = canvas.toDataURL("image/jpeg", 0.6);
       video.classList.add("hidden");
       canvas.classList.remove("hidden");
       captureBadge.classList.remove("hidden");
@@ -319,11 +353,15 @@
       if (!capturedPhotoData) return showToast("Capture a live photo first.", "error");
 
       const btn = document.getElementById("submitAttendanceBtn");
+      const gpsText = document.getElementById("gpsStatusText");
       btn.disabled = true;
       btn.textContent = "Submitting...";
+      gpsText.textContent = "Capturing live GPS coordinates...";
       try {
         const pos = await getCurrentPosition();
-        const { latitude, longitude } = pos.coords;
+        const { latitude, longitude, accuracy } = pos.coords;
+        gpsText.textContent = `GPS locked: ${latitude.toFixed(6)}, ${longitude.toFixed(6)} (±${Math.round(accuracy)}m)`;
+
         const store = state.stores.find(s => s.code.toUpperCase() === storeCode);
         let distanceM = null, geofenceStatus = "Unassigned Store";
         if (store) {
@@ -335,6 +373,7 @@
           data: {
             id: "log_" + Date.now(),
             timestamp: new Date().toISOString(),
+            loginId: currentUser.loginId,
             employeeName: currentUser.name,
             role: currentUser.role || "",
             storeCode,
@@ -350,9 +389,10 @@
         canvas.classList.add("hidden");
         captureBadge.classList.add("hidden");
         placeholder.classList.remove("hidden");
-        showToast(`${action} synced!`, "success");
+        showToast(`${action} synced with photo & GPS!`, "success");
         setTimeout(fetchSheetData, 1000);
       } catch {
+        gpsText.textContent = "Location permission is required when submitting attendance.";
         showToast("Location permission is required.", "error");
       } finally {
         btn.disabled = false;
@@ -418,70 +458,127 @@
       setTimeout(fetchSheetData, 800);
     };
 
-    function formatDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
-    }
-
-    function renderLiveHours() {
+    function buildLoginIdAnalytics() {
       const todayStr = getLocalDateStr();
-      const todayLogs = state.logs
-        .filter(l => getLocalDateStr(l.timestamp) === todayStr)
-        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const sortedLogs = [...state.logs].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const byLoginId = {};
 
-      const byEmp = {};
-      todayLogs.forEach(l => {
-        if (!byEmp[l.employeeName]) {
-          byEmp[l.employeeName] = { store: l.storeCode, checkIn: null, totalMs: 0, active: false };
-        }
-        const rec = byEmp[l.employeeName];
-        rec.store = l.storeCode;
+      sortedLogs.forEach(l => {
+        const loginId = resolveLoginId(l);
+        const dateStr = getLocalDateStr(l.timestamp);
         const ts = new Date(l.timestamp).getTime();
+        if (Number.isNaN(ts)) return;
+
+        if (!byLoginId[loginId]) {
+          byLoginId[loginId] = { loginId, name: l.employeeName, store: l.storeCode || "—", days: {} };
+        }
+        const rec = byLoginId[loginId];
+        if (l.storeCode) rec.store = l.storeCode;
+
+        if (!rec.days[dateStr]) {
+          rec.days[dateStr] = { date: dateStr, firstIn: null, lastOut: null, checkIn: null, totalMs: 0, active: false };
+        }
+        const day = rec.days[dateStr];
         if (l.action === "Check-In") {
-          rec.checkIn = ts;
-          rec.active = true;
-        } else if (l.action === "Check-Out" && rec.checkIn) {
-          rec.totalMs += Math.max(0, ts - rec.checkIn);
-          rec.checkIn = null;
-          rec.active = false;
+          if (!day.firstIn || ts < day.firstIn) day.firstIn = ts;
+          if (!day.active) { day.checkIn = ts; day.active = true; }
+        } else if (l.action === "Check-Out") {
+          if (!day.lastOut || ts > day.lastOut) day.lastOut = ts;
+          if (day.active && day.checkIn) {
+            day.totalMs += Math.max(0, ts - day.checkIn);
+            day.checkIn = null;
+            day.active = false;
+          }
         }
       });
 
-      const names = Object.keys(byEmp);
+      return { byLoginId, todayStr };
+    }
+
+    function renderLiveHours() {
       const el = document.getElementById("liveHoursTable");
-      if (!names.length) {
-        el.innerHTML = `<p class="text-xs text-neutral-500">No check-ins recorded today yet.</p>`;
+      const { byLoginId, todayStr } = buildLoginIdAnalytics();
+      const ids = Object.keys(byLoginId).sort((a, b) => a.localeCompare(b));
+
+      if (!ids.length) {
+        el.innerHTML = `<p class="text-xs text-slate-500">No attendance logs recorded yet.</p>`;
         return;
       }
 
-      el.innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800">
-          <tr><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Store</th><th class="py-2 pr-2">Status</th><th class="py-2 text-right">Live Hours</th></tr>
-        </thead>
-        <tbody>${names.map(name => {
-          const r = byEmp[name];
-          const liveMs = r.totalMs + (r.active && r.checkIn ? Date.now() - r.checkIn : 0);
-          return `<tr class="border-b border-neutral-900">
-            <td class="py-2 pr-2 font-medium text-white">${name}</td>
-            <td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td>
-            <td class="py-2 pr-2">${r.active ? `<span class="text-orange-400 font-semibold">● Online</span>` : `<span class="text-neutral-500">Checked Out</span>`}</td>
-            <td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td>
-          </tr>`;
-        }).join("")}</tbody></table>`;
+      const summaryRows = ids.map(id => {
+        const emp = byLoginId[id];
+        const totalDays = Object.keys(emp.days).length;
+        const today = emp.days[todayStr];
+        const liveMs = today ? today.totalMs + (today.active && today.checkIn ? Date.now() - today.checkIn : 0) : 0;
+        const statusHtml = today && today.active
+          ? `<span class="text-emerald-600 font-semibold">● Online</span>`
+          : today ? `<span class="text-slate-600">Checked Out</span>` : `<span class="text-slate-400">Offline</span>`;
+
+        return `<tr class="border-b border-slate-200">
+          <td class="py-2 pr-3 font-mono font-semibold text-orange-600">${emp.loginId}</td>
+          <td class="py-2 pr-3 font-medium text-slate-900">${emp.name}</td>
+          <td class="py-2 pr-3 text-slate-700 font-semibold">${emp.store}</td>
+          <td class="py-2 pr-3 text-center font-bold text-slate-900">${totalDays}</td>
+          <td class="py-2 pr-3">${statusHtml}</td>
+          <td class="py-2 pr-3 text-xs text-slate-700">${today ? formatTimeOnly(today.firstIn) : "—"}</td>
+          <td class="py-2 pr-3 text-xs text-slate-700">${today ? formatTimeOnly(today.lastOut) : "—"}</td>
+          <td class="py-2 text-right font-mono font-bold text-orange-600">${formatDuration(liveMs)}</td>
+        </tr>`;
+      }).join("");
+
+      const dailyRows = [];
+      ids.forEach(id => {
+        const emp = byLoginId[id];
+        Object.values(emp.days).sort((a, b) => b.date.localeCompare(a.date)).forEach(d => {
+          const ms = d.totalMs + (d.active && d.checkIn && d.date === todayStr ? Date.now() - d.checkIn : 0);
+          dailyRows.push(`<tr class="border-b border-slate-100">
+            <td class="py-1.5 pr-3 font-mono text-slate-700">${d.date}</td>
+            <td class="py-1.5 pr-3 font-mono font-semibold text-orange-600">${emp.loginId}</td>
+            <td class="py-1.5 pr-3 text-slate-900">${formatTimeOnly(d.firstIn)}</td>
+            <td class="py-1.5 pr-3 text-slate-900">${formatTimeOnly(d.lastOut)}</td>
+            <td class="py-1.5 text-right font-mono text-slate-800">${formatDuration(ms)}</td>
+          </tr>`);
+        });
+      });
+
+      el.innerHTML = `<div class="space-y-5">
+        <table class="w-full text-xs text-left">
+          <thead class="text-slate-500 border-b border-slate-300 bg-slate-50">
+            <tr>
+              <th class="py-2 pr-3">Login ID</th><th class="py-2 pr-3">Employee</th><th class="py-2 pr-3">Store</th>
+              <th class="py-2 pr-3 text-center">Total Days</th><th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3">Today Login</th><th class="py-2 pr-3">Today Logout</th><th class="py-2 text-right">Today Live</th>
+            </tr>
+          </thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+        <div>
+          <h4 class="text-xs font-semibold text-slate-700 mb-2">Daily Login &amp; Logout Times</h4>
+          <table class="w-full text-xs text-left">
+            <thead class="text-slate-500 border-b border-slate-200 bg-slate-50">
+              <tr><th class="py-1.5 pr-3">Date</th><th class="py-1.5 pr-3">Login ID</th><th class="py-1.5 pr-3">Login Time</th><th class="py-1.5 pr-3">Logout Time</th><th class="py-1.5 text-right">Hours</th></tr>
+            </thead>
+            <tbody>${dailyRows.join("")}</tbody>
+          </table>
+        </div>
+      </div>`;
     }
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!state.logs.length) return showToast("No logs to export.", "error");
-      const headers = ["Timestamp", "Employee", "Store", "Action", "Lat", "Lng", "Distance(m)", "Geofence"];
-      const rows = state.logs.map(l => [
-        new Date(l.timestamp).toLocaleString().replace(/,/g, ""),
-        l.employeeName, l.storeCode, l.action, l.lat, l.lng, l.distanceM ?? "", l.geofenceStatus
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const { byLoginId, todayStr } = buildLoginIdAnalytics();
+      const headers = ["Date", "Login ID", "Employee", "Store", "Total Login Days", "Login Time", "Logout Time", "Hours"];
+      const rows = [];
+      Object.values(byLoginId).forEach(emp => {
+        const totalDays = Object.keys(emp.days).length;
+        Object.values(emp.days).forEach(d => {
+          const ms = d.totalMs + (d.active && d.checkIn && d.date === todayStr ? Date.now() - d.checkIn : 0);
+          rows.push([d.date, emp.loginId, emp.name, emp.store, totalDays, formatTimeOnly(d.firstIn), formatTimeOnly(d.lastOut), formatDuration(ms)]);
+        });
+      });
+      if (!rows.length) return showToast("No logs to export.", "error");
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       a.download = `hanumant-attendance-${getLocalDateStr()}.csv`;
       a.click();
     });
@@ -489,36 +586,41 @@
     function renderAll() {
       renderLiveHours();
       document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th></th></tr></thead>
-        <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
-          <td class="py-2 font-semibold text-orange-400">${s.code}</td>
-          <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
-          <td class="py-2 text-neutral-300">${s.radius}m</td>
-          <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
+        <thead class="text-slate-500 border-b border-slate-200 bg-slate-50"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th></th></tr></thead>
+        <tbody>${state.stores.map(s => `<tr class="border-b border-slate-100">
+          <td class="py-2 font-semibold text-orange-600">${s.code}</td>
+          <td class="py-2 font-mono text-[11px] text-slate-700">${s.lat}, ${s.lng}</td>
+          <td class="py-2 text-slate-700">${s.radius}m</td>
+          <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-600 hover:underline">Delete</button></td>
         </tr>`).join("")}</tbody></table>`;
 
       document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Login ID / Pass</th><th class="py-2">Store</th><th></th></tr></thead>
+        <thead class="text-slate-500 border-b border-slate-200 bg-slate-50"><tr><th class="py-2">Name</th><th class="py-2">Login ID / Pass</th><th class="py-2">Store</th><th></th></tr></thead>
         <tbody>${state.employees.map(e => {
           const c = parseCreds(e.role);
-          return `<tr class="border-b border-neutral-900">
-            <td class="py-2 font-medium text-white">${e.name}</td>
-            <td class="py-2 font-mono text-[11px] text-neutral-300">${c.loginId} / ${c.pass}</td>
-            <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
-            <td class="py-2 text-right"><button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button></td>
+          return `<tr class="border-b border-slate-100">
+            <td class="py-2 font-medium text-slate-900">${e.name}</td>
+            <td class="py-2 font-mono text-[11px] text-slate-700">${c.loginId} / ${c.pass}</td>
+            <td class="py-2 text-orange-600 font-semibold">${e.storeCode}</td>
+            <td class="py-2 text-right"><button onclick="deleteEmp('${e.id}')" class="text-red-600 hover:underline">Delete</button></td>
           </tr>`;
         }).join("")}</tbody></table>`;
 
       document.getElementById("adminLogsTable").innerHTML = !state.logs.length
-        ? `<p class="text-xs text-neutral-500">No logs yet.</p>`
+        ? `<p class="text-xs text-slate-500">No logs yet.</p>`
         : `<table class="w-full text-xs text-left">
-          <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
-          <tbody>${state.logs.map(l => `<tr class="border-b border-neutral-900">
-            <td class="py-2 pr-2">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700" />` : "—"}</td>
-            <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
-            <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-neutral-400">${new Date(l.timestamp).toLocaleString()}</div></td>
-            <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold ${l.geofenceStatus === "Inside" ? "bg-orange-500/20 text-orange-300" : "bg-neutral-800 text-neutral-300"}">${l.geofenceStatus}${l.distanceM !== null ? ` (${l.distanceM}m)` : ""}</span></td>
-          </tr>`).join("")}</tbody></table>`;
+          <thead class="text-slate-500 border-b border-slate-200 bg-slate-50"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Login ID / Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Location / Geofence</th></tr></thead>
+          <tbody>${state.logs.map(l => {
+            const loginId = resolveLoginId(l);
+            const hasCoords = l.lat !== undefined && l.lng !== undefined && l.lat !== "" && l.lng !== "";
+            const mapsLink = hasCoords ? `<a href="https://maps.google.com/?q=${l.lat},${l.lng}" target="_blank" class="text-orange-600 underline font-mono text-[11px]">${l.lat}, ${l.lng}</a>` : "—";
+            return `<tr class="border-b border-slate-100">
+              <td class="py-2 pr-2">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-slate-300" />` : "—"}</td>
+              <td class="py-2 pr-2"><div class="font-mono font-semibold text-orange-600">${loginId}</div><div class="font-medium text-slate-900">${l.employeeName}</div><div class="text-[11px] text-slate-500">${l.storeCode}</div></td>
+              <td class="py-2 pr-2"><div class="text-slate-900 font-medium">${l.action}</div><div class="text-[11px] text-slate-500">${new Date(l.timestamp).toLocaleString()}</div></td>
+              <td class="py-2 space-y-1"><div>${mapsLink}</div><span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-semibold ${l.geofenceStatus === "Inside" ? "bg-orange-100 text-orange-800" : "bg-slate-100 text-slate-700"}">${l.geofenceStatus}${l.distanceM !== null && l.distanceM !== undefined ? ` (${l.distanceM}m)` : ""}</span></td>
+            </tr>`;
+          }).join("")}</tbody></table>`;
     }
 
     fetchSheetData();
