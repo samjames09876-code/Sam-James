@@ -1,941 +1,921 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
-  <title>Hanumant Logistics — Attendance System</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .neon-border { border-color: rgba(249, 115, 22, 0.25); }
-    .neon-shadow { box-shadow: 0 4px 20px -2px rgba(249, 115, 22, 0.15); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#000000" />
+<title>Hanumant Logistics — Attendance System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+.neon-border { border-color: rgba(249, 115, 22, 0.25); }
+.neon-shadow { box-shadow: 0 4px 20px -2px rgba(249, 115, 22, 0.15); }
+</style>
 </head>
 <body class="bg-black text-neutral-100 min-h-screen pb-16">
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 bg-neutral-950/95 backdrop-blur border-b border-orange-500/20 px-4 py-3">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/40 flex items-center justify-center text-orange-500 font-bold text-sm">HL</div>
-        <div>
-          <h1 class="text-sm font-bold leading-tight text-white">Hanumant Logistics</h1>
-          <p id="syncStatus" class="text-[11px] text-neutral-400">Connecting to Google Sheet...</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="refreshBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs text-orange-400">Sync</button>
-        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-orange-950 hover:bg-orange-900 border border-orange-700 text-xs text-orange-200">Logout</button>
+
+<!-- Sticky Header -->
+<header class="sticky top-0 z-30 bg-neutral-950/95 backdrop-blur border-b border-orange-500/20 px-4 py-3">
+  <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/40 flex items-center justify-center text-orange-500 font-bold text-sm">HL</div>
+      <div>
+        <h1 class="text-sm font-bold leading-tight text-white">Hanumant Logistics</h1>
+        <p id="syncStatus" class="text-[11px] text-neutral-400">Connecting to Google Sheet...</p>
       </div>
     </div>
-  </header>
-
-  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
-    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border"></div>
-
-    <!-- PHOTO MODAL -->
-    <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="relative max-w-lg w-full bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden p-2">
-        <button onclick="document.getElementById('photoModal').classList.add('hidden')" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center text-base">✕</button>
-        <img id="modalImg" src="" alt="Full attendance photo" class="w-full h-auto rounded-xl object-contain max-h-[75vh]" />
-        <p id="modalInfo" class="mt-2 text-center text-xs text-neutral-400"></p>
-      </div>
+    <div class="flex items-center gap-2">
+      <button id="refreshBtn" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs text-orange-400">Sync</button>
+      <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-orange-950 hover:bg-orange-900 border border-orange-700 text-xs text-orange-200">Logout</button>
     </div>
+  </div>
+</header>
 
-    <!-- LOGIN SCREEN -->
-    <section id="loginView" class="bg-neutral-950 border neon-border rounded-2xl p-5 space-y-4 max-w-md mx-auto mt-6 neon-shadow">
-      <div class="text-center space-y-1">
-        <h2 class="text-lg font-bold text-orange-500">Sign In</h2>
-        <p class="text-xs text-neutral-400">Enter your Employee Login ID & Password</p>
+<main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border"></div>
+
+  <!-- PHOTO MODAL -->
+  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-lg w-full bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden p-2">
+      <button onclick="document.getElementById('photoModal').classList.add('hidden')" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center text-base">✕</button>
+      <img id="modalImg" src="" alt="Full attendance photo" class="w-full h-auto rounded-xl object-contain max-h-[75vh]" />
+      <p id="modalInfo" class="mt-2 text-center text-xs text-neutral-400"></p>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <section id="loginView" class="bg-neutral-950 border neon-border rounded-2xl p-5 space-y-4 max-w-md mx-auto mt-6 neon-shadow">
+    <div class="text-center space-y-1">
+      <h2 class="text-lg font-bold text-orange-500">Sign In</h2>
+      <p class="text-xs text-neutral-400">Enter your Employee Login ID & Password</p>
+    </div>
+    <form id="loginForm" class="space-y-3">
+      <div>
+        <label class="block text-xs text-neutral-400 mb-1">Login ID</label>
+        <input id="loginIdInput" type="text" required placeholder="Enter Login ID" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
       </div>
-      <form id="loginForm" class="space-y-3">
+      <div>
+        <label class="block text-xs text-neutral-400 mb-1">Password</label>
+        <input id="loginPassInput" type="password" required placeholder="Enter password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Login</button>
+    </form>
+  </section>
+
+  <!-- PASSWORD RESET MODAL -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-neutral-950 border border-orange-500/30 rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-bold text-white">Reset Default Password</h2>
+      <p class="text-xs text-neutral-400">You are logging in for the first time. Please update your password to proceed.</p>
+      <form id="resetPassForm" class="space-y-3">
         <div>
-          <label class="block text-xs text-neutral-400 mb-1">Login ID</label>
-          <input id="loginIdInput" type="text" required placeholder="Enter Login ID" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <label class="block text-xs text-neutral-400 mb-1">New Password</label>
+          <input id="newPassInput" type="password" required placeholder="Enter new password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
         </div>
         <div>
-          <label class="block text-xs text-neutral-400 mb-1">Password</label>
-          <input id="loginPassInput" type="password" required placeholder="Enter password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+          <label class="block text-xs text-neutral-400 mb-1">Confirm New Password</label>
+          <input id="confirmPassInput" type="password" required placeholder="Confirm new password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Login</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Update & Continue</button>
       </form>
-    </section>
+    </div>
+  </div>
 
-    <!-- PASSWORD RESET MODAL -->
-    <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="max-w-md w-full bg-neutral-950 border border-orange-500/30 rounded-2xl p-6 space-y-4">
-        <h2 class="text-base font-bold text-white">Reset Default Password</h2>
-        <p class="text-xs text-neutral-400">You are logging in for the first time. Please update your password to proceed.</p>
-        <form id="resetPassForm" class="space-y-3">
-          <div>
-            <label class="block text-xs text-neutral-400 mb-1">New Password</label>
-            <input id="newPassInput" type="password" required placeholder="Enter new password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-neutral-400 mb-1">Confirm New Password</label>
-            <input id="confirmPassInput" type="password" required placeholder="Confirm new password" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Update & Continue</button>
-        </form>
+  <!-- EMPLOYEE CHECK-IN VIEW -->
+  <section id="employeeView" class="hidden space-y-4">
+    <!-- Personalized Welcome Card -->
+    <div class="bg-gradient-to-r from-orange-950/40 to-neutral-950 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider">Hanumant Logistics</p>
+        <h2 id="loggedUserHeading" class="text-base font-bold text-white">Hi Welcome,</h2>
+      </div>
+      <span id="clockBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30"></span>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
+        <p class="text-[11px] text-neutral-400">Total Worked</p>
+        <p id="empTotalDays" class="text-base font-bold text-white mt-1">0 Days</p>
+      </div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
+        <p class="text-[11px] text-neutral-400">Full Days</p>
+        <p id="empFullDays" class="text-base font-bold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
+        <p class="text-[11px] text-neutral-400">Half Days</p>
+        <p id="empHalfDays" class="text-base font-bold text-amber-400 mt-1">0</p>
+      </div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
+        <p class="text-[11px] text-neutral-400">Absents</p>
+        <p id="empAbsents" class="text-base font-bold text-red-400 mt-1">0</p>
       </div>
     </div>
 
-    <!-- EMPLOYEE CHECK-IN VIEW -->
-    <section id="employeeView" class="hidden space-y-4">
-      <!-- Personalized Welcome Card -->
-      <div class="bg-gradient-to-r from-orange-950/40 to-neutral-950 border border-orange-500/30 rounded-2xl p-4 flex items-center justify-between">
+    <!-- Live Camera Check-In Card -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-4">
+      <h3 class="text-sm font-semibold text-white">Live Camera Check-In</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <p class="text-[11px] text-orange-400 font-semibold uppercase tracking-wider">Hanumant Logistics</p>
-          <h2 id="loggedUserHeading" class="text-base font-bold text-white">Hi Welcome,</h2>
+          <label class="block text-xs text-neutral-400 mb-1">Store Code</label>
+          <input id="checkInStoreCode" type="text" readonly class="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-sm uppercase text-neutral-400 cursor-not-allowed" />
         </div>
-        <span id="clockBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30"></span>
-      </div>
-
-      <!-- Dashboard Statistics -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
-          <p class="text-[11px] text-neutral-400">Total Worked</p>
-          <p id="empTotalDays" class="text-base font-bold text-white mt-1">0 Days</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
-          <p class="text-[11px] text-neutral-400">Full Days</p>
-          <p id="empFullDays" class="text-base font-bold text-emerald-400 mt-1">0</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
-          <p class="text-[11px] text-neutral-400">Half Days</p>
-          <p id="empHalfDays" class="text-base font-bold text-amber-400 mt-1">0</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
-          <p class="text-[11px] text-neutral-400">Absents</p>
-          <p id="empAbsents" class="text-base font-bold text-red-400 mt-1">0</p>
+        <div>
+          <label class="block text-xs text-neutral-400 mb-1">Action</label>
+          <select id="checkInAction" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+            <option value="Check-In">Check-In</option>
+            <option value="Check-Out">Check-Out</option>
+          </select>
         </div>
       </div>
+      <div class="relative rounded-2xl overflow-hidden bg-black border border-neutral-800 aspect-[4/3] flex items-center justify-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+        <canvas id="photoCanvas" class="w-full h-full object-cover hidden"></canvas>
+        <div id="cameraPlaceholder" class="text-center p-6 space-y-2">
+          <div class="text-3xl">📷</div>
+          <p class="text-xs text-neutral-400">Tap <span class="text-orange-400 font-medium">Start Camera</span> to capture your live selfie.</p>
+        </div>
+        <div id="captureBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-600/90 text-black text-[11px] font-bold">Live Photo Captured</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="startCamBtn" type="button" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-sm font-medium text-white">Start Camera</button>
+        <button id="captureBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-black text-sm font-bold">Capture Face</button>
+      </div>
+      <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Submit Attendance</button>
+      <p class="text-[11px] text-neutral-500 text-center">Location verification is strictly enforced.</p>
+    </div>
 
-      <!-- Live Camera Check-In Card -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-4">
-        <h3 class="text-sm font-semibold text-white">Live Camera Check-In</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <!-- Leave & Week Off Request Form -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">Raise Leave / Week Off Request</h3>
+      <form id="requestForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Store Code</label>
-            <input id="checkInStoreCode" type="text" readonly class="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-sm uppercase text-neutral-400 cursor-not-allowed" />
-          </div>
-          <div>
-            <label class="block text-xs text-neutral-400 mb-1">Action</label>
-            <select id="checkInAction" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
-              <option value="Check-In">Check-In</option>
-              <option value="Check-Out">Check-Out</option>
+            <label class="block text-xs text-neutral-400 mb-1">Request Type</label>
+            <select id="reqType" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
+              <option value="Leave">Leave</option>
+              <option value="Week Off Change">Week Off Change</option>
             </select>
           </div>
-        </div>
-
-        <div class="relative rounded-2xl overflow-hidden bg-black border border-neutral-800 aspect-[4/3] flex items-center justify-center">
-          <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
-          <canvas id="photoCanvas" class="w-full h-full object-cover hidden"></canvas>
-          <div id="cameraPlaceholder" class="text-center p-6 space-y-2">
-            <div class="text-3xl">📷</div>
-            <p class="text-xs text-neutral-400">Tap <span class="text-orange-400 font-medium">Start Camera</span> to capture your live selfie.</p>
-          </div>
-          <div id="captureBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-600/90 text-black text-[11px] font-bold">Live Photo Captured</div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="startCamBtn" type="button" class="py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-sm font-medium text-white">Start Camera</button>
-          <button id="captureBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-black text-sm font-bold">Capture Face</button>
-        </div>
-
-        <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-sm font-bold">Submit Attendance</button>
-        <p class="text-[11px] text-neutral-500 text-center">Location verification is strictly enforced.</p>
-      </div>
-
-      <!-- Leave & Week Off Request Form -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Raise Leave / Week Off Request</h3>
-        <form id="requestForm" class="space-y-3">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-neutral-400 mb-1">Request Type</label>
-              <select id="reqType" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500">
-                <option value="Leave">Leave</option>
-                <option value="Week Off Change">Week Off Change</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-neutral-400 mb-1">Date</label>
-              <input id="reqDate" type="date" required class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-            </div>
-          </div>
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Reason</label>
-            <input id="reqReason" type="text" required placeholder="Reason for request" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+            <label class="block text-xs text-neutral-400 mb-1">Date</label>
+            <input id="reqDate" type="date" required class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
           </div>
-          <button type="submit" class="w-full py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold">Submit Request</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ADMIN VIEW -->
-    <section id="adminView" class="hidden space-y-5">
-      <!-- Admin Header / Date Filter -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        </div>
         <div>
-          <h2 class="text-base font-bold text-white">Admin Console</h2>
-          <p class="text-xs text-neutral-400">Supervise attendance, rosters, and requests.</p>
+          <label class="block text-xs text-neutral-400 mb-1">Reason</label>
+          <input id="reqReason" type="text" required placeholder="Reason for request" class="w-full bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
         </div>
-        <div class="flex items-center gap-2">
-          <input id="adminDateFilter" type="date" class="bg-black border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white" />
-          <button id="exportCsvBtn" class="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-black">Export CSV</button>
-        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold">Submit Request</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="adminView" class="hidden space-y-5">
+    <!-- Admin Header / Date Filter -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold text-white">Admin Console</h2>
+        <p class="text-xs text-neutral-400">Supervise attendance, rosters, and requests.</p>
       </div>
-
-      <!-- Overall & Employee-wise Dashboard -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
-          <p class="text-[11px] text-neutral-400">Total Employees</p>
-          <p id="adminTotalEmp" class="text-lg font-bold text-white mt-1">0</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
-          <p class="text-[11px] text-neutral-400">Present Today</p>
-          <p id="adminPresentToday" class="text-lg font-bold text-emerald-400 mt-1">0</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
-          <p class="text-[11px] text-neutral-400">Approved Leaves</p>
-          <p id="adminLeavesToday" class="text-lg font-bold text-amber-400 mt-1">0</p>
-        </div>
-        <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
-          <p class="text-[11px] text-neutral-400">Pending Requests</p>
-          <p id="adminPendingRequests" class="text-lg font-bold text-orange-400 mt-1">0</p>
-        </div>
+      <div class="flex items-center gap-2">
+        <input id="adminDateFilter" type="date" class="bg-black border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white" />
+        <button id="exportCsvBtn" class="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-black">Export CSV</button>
       </div>
+    </div>
 
-      <!-- Filterable Employee KPI Matrix -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-white">Employee Attendance Dashboard</h3>
-          <select id="adminEmpSelect" class="bg-black border border-neutral-800 rounded-xl px-3 py-1 text-xs text-white">
-            <option value="ALL">All Employees</option>
-          </select>
-        </div>
-        <div id="adminKpiCards" class="grid grid-cols-3 gap-2 text-center text-xs">
-          <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Total Worked</div><div id="kpiTotal" class="font-bold text-white mt-0.5">0</div></div>
-          <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Full Days</div><div id="kpiFull" class="font-bold text-emerald-400 mt-0.5">0</div></div>
-          <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Half Days</div><div id="kpiHalf" class="font-bold text-amber-400 mt-0.5">0</div></div>
-        </div>
+    <!-- Overall & Employee-wise Dashboard -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
+        <p class="text-[11px] text-neutral-400">Total Employees</p>
+        <p id="adminTotalEmp" class="text-lg font-bold text-white mt-1">0</p>
       </div>
-
-      <!-- Employee-wise Live Login Hours -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-white">Live Login Hours (Today)</h3>
-          <span class="text-[11px] text-orange-400 font-semibold">● Active Sync</span>
-        </div>
-        <div id="liveHoursTable" class="overflow-x-auto"></div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
+        <p class="text-[11px] text-neutral-400">Present Today</p>
+        <p id="adminPresentToday" class="text-lg font-bold text-emerald-400 mt-1">0</p>
       </div>
-
-      <!-- STORE CODES & GEOFENCE RULES -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Store Codes & Geofence Rules</h3>
-        <p class="text-xs text-neutral-400">Team Leaders can add or delete locations. All changes require Admin Approval.</p>
-        <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-          <input type="hidden" id="editStoreId" />
-          <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeLatInput" type="number" step="any" placeholder="Latitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="storeStatus" type="hidden" value="Approved" />
-          <button type="submit" class="col-span-2 sm:col-span-2 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Store</button>
-        </form>
-        <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-400 hover:underline">+ Fill my current GPS coordinates</button>
-        <div id="storesTable" class="overflow-x-auto"></div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
+        <p class="text-[11px] text-neutral-400">Approved Leaves</p>
+        <p id="adminLeavesToday" class="text-lg font-bold text-amber-400 mt-1">0</p>
       </div>
-
-      <!-- EMPLOYEE ROSTER (Editable with Roles & Shifts) -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-white">Employee Roster</h3>
-          <button id="addEmpBtn" class="text-xs text-orange-400 hover:underline">+ Add Staff</button>
-        </div>
-        <form id="empForm" class="hidden grid grid-cols-2 sm:grid-cols-6 gap-2">
-          <input type="hidden" id="editEmpId" />
-          <input id="empNameInput" type="text" placeholder="Full Name" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="empLoginIdInput" type="text" placeholder="Login ID" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <select id="empRoleInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
-            <option value="Store Manager">Store Manager</option>
-            <option value="Team Leader">Team Leader</option>
-            <option value="Shift In Charge">Shift In Charge</option>
-            <option value="Inventory Manager">Inventory Manager</option>
-            <option value="Assistant Store Manager">Assistant Store Manager</option>
-            <option value="General Staff">General Staff</option>
-          </select>
-          <select id="empShiftInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
-            <option value="Morning">Morning</option>
-            <option value="Evening">Evening</option>
-            <option value="Night">Night</option>
-          </select>
-          <input id="empStoreInput" type="text" placeholder="Store Code" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
-          <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Staff</button>
-        </form>
-        <div id="employeesTable" class="overflow-x-auto"></div>
+      <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3">
+        <p class="text-[11px] text-neutral-400">Pending Requests</p>
+        <p id="adminPendingRequests" class="text-lg font-bold text-orange-400 mt-1">0</p>
       </div>
+    </div>
 
-      <!-- LEAVE & WEEK OFF REQUESTS QUEUE -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Leave & Week Off Change Queue</h3>
-        <div id="requestsTable" class="overflow-x-auto"></div>
+    <!-- Filterable Employee KPI Matrix -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Employee Attendance Dashboard</h3>
+        <select id="adminEmpSelect" class="bg-black border border-neutral-800 rounded-xl px-3 py-1 text-xs text-white">
+          <option value="ALL">All Employees</option>
+        </select>
       </div>
-
-      <!-- MANUAL ATTENDANCE INJECTION -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">Manual Admin Override</h3>
-        <form id="manualAttendanceForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <select id="manualEmpName" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
-            <option value="">Select Employee</option>
-          </select>
-          <input id="manualDate" type="date" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white" />
-          <select id="manualStatus" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
-            <option value="Full Day">Full Day</option>
-            <option value="Half Day">Half Day</option>
-            <option value="Absent">Absent</option>
-          </select>
-          <input id="manualRemarks" type="text" placeholder="Remarks" class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white" />
-          <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Add Record</button>
-        </form>
+      <div id="adminKpiCards" class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Total Worked</div><div id="kpiTotal" class="font-bold text-white mt-0.5">0</div></div>
+        <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Full Days</div><div id="kpiFull" class="font-bold text-emerald-400 mt-0.5">0</div></div>
+        <div class="bg-black p-2.5 rounded-xl border border-neutral-900"><div class="text-neutral-400">Half Days</div><div id="kpiHalf" class="font-bold text-amber-400 mt-0.5">0</div></div>
       </div>
+    </div>
 
-      <!-- ALL LOGS TABLE WITH CLICK-TO-ZOOM -->
-      <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-semibold text-white">All Employee Attendance Logs</h3>
-        <div id="adminLogsTable" class="overflow-x-auto"></div>
+    <!-- Employee-wise Live Login Hours -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Live Login Hours (Today)</h3>
+        <span class="text-[11px] text-orange-400 font-semibold">● Active Sync</span>
       </div>
-    </section>
-  </main>
+      <div id="liveHoursTable" class="overflow-x-auto"></div>
+    </div>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygKNUIvZFdpXPfk_56y8J2z-_XTahR6ZcjpYSwFhqUYqf30127X--Lw_iKfgK3KFYOmA/exec";
-    const ADMIN_ID = "Sam2708";
-    const ADMIN_PASS = "Saml@007";
+    <!-- STORE CODES & GEOFENCE RULES -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">Store Codes & Geofence Rules</h3>
+      <p class="text-xs text-neutral-400">Team Leaders can add or delete locations. All changes require Admin Approval.</p>
+      <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <input type="hidden" id="editStoreId" />
+        <input id="storeCodeInput" type="text" placeholder="Code (TBT5)" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeLatInput" type="number" step="any" placeholder="Latitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeLngInput" type="number" step="any" placeholder="Longitude" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeRadiusInput" type="number" placeholder="Radius (m)" value="200" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="storeStatus" type="hidden" value="Approved" />
+        <button type="submit" class="col-span-2 sm:col-span-2 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Store</button>
+      </form>
+      <button id="useCurrentLocBtn" type="button" class="text-[11px] text-orange-400 hover:underline">+ Fill my current GPS coordinates</button>
+      <div id="storesTable" class="overflow-x-auto"></div>
+    </div>
 
-    let state = { stores: [], employees: [], logs: [], manualLogs: [], requests: [] };
-    let currentUser = null;
-    let mediaStream = null;
-    let capturedPhotoData = null;
+    <!-- EMPLOYEE ROSTER (Editable with Roles & Shifts) -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Employee Roster</h3>
+        <button id="addEmpBtn" class="text-xs text-orange-400 hover:underline">+ Add Staff</button>
+      </div>
+      <form id="empForm" class="hidden grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <input type="hidden" id="editEmpId" />
+        <input id="empNameInput" type="text" placeholder="Full Name" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <input id="empLoginIdInput" type="text" placeholder="Login ID" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <select id="empRoleInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="Store Manager">Store Manager</option>
+          <option value="Team Leader">Team Leader</option>
+          <option value="Shift In Charge">Shift In Charge</option>
+          <option value="Inventory Manager">Inventory Manager</option>
+          <option value="Assistant Store Manager">Assistant Store Manager</option>
+          <option value="General Staff">General Staff</option>
+        </select>
+        <select id="empShiftInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="Morning">Morning</option>
+          <option value="Evening">Evening</option>
+          <option value="Night">Night</option>
+        </select>
+        <input id="empStoreInput" type="text" placeholder="Store Code" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
+        <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Staff</button>
+      </form>
+      <div id="employeesTable" class="overflow-x-auto"></div>
+    </div>
 
-    function getLocalDateStr(dateInput = new Date()) {
-      const d = new Date(dateInput);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+    <!-- LEAVE & WEEK OFF REQUESTS QUEUE -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">Leave & Week Off Change Queue</h3>
+      <div id="requestsTable" class="overflow-x-auto"></div>
+    </div>
+
+    <!-- MANUAL ATTENDANCE INJECTION -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">Manual Admin Override</h3>
+      <form id="manualAttendanceForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <select id="manualEmpName" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="">Select Employee</option>
+        </select>
+        <input id="manualDate" type="date" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white" />
+        <select id="manualStatus" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="Full Day">Full Day</option>
+          <option value="Half Day">Half Day</option>
+          <option value="Absent">Absent</option>
+        </select>
+        <input id="manualRemarks" type="text" placeholder="Remarks" class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white" />
+        <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Add Record</button>
+      </form>
+    </div>
+
+    <!-- ALL LOGS TABLE WITH CLICK-TO-ZOOM -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">All Employee Attendance Logs</h3>
+      <div id="adminLogsTable" class="overflow-x-auto"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbygKNUIvZFdpXPfk_56y8J2z-_XTahR6ZcjpYSwFhqUYqf30127X--Lw_iKfgK3KFYOmA/exec";
+const ADMIN_ID = "Sam2708";
+const ADMIN_PASS = "Saml@007";
+let state = { stores: [], employees: [], logs: [], manualLogs: [], requests: [] };
+let currentUser = null;
+let mediaStream = null;
+let capturedPhotoData = null;
+
+function getLocalDateStr(dateInput = new Date()) {
+  const d = new Date(dateInput);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function showToast(msg, type = "info") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border " + (type === "error" ? "bg-red-950 border-red-700 text-red-200" : type === "success" ? "bg-orange-950 border-orange-500 text-orange-200" : "bg-neutral-900 border-neutral-700 text-neutral-100");
+  el.classList.remove("hidden");
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+function parseStaffRole(roleInput) {
+  try {
+    if (typeof roleInput === 'string' && roleInput.startsWith('{')) {
+      return JSON.parse(roleInput);
     }
+  } catch (e) {}
+  if (roleInput && roleInput.includes("|")) {
+    const [id, pass] = roleInput.split("|");
+    return { loginId: id.trim(), pass: pass.trim(), role: "General Staff", shift: "Morning" };
+  }
+  return { loginId: (roleInput || "emp").trim().toLowerCase(), pass: "1234", role: "General Staff", shift: "Morning" };
+}
 
-    function showToast(msg, type = "info") {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border " +
-        (type === "error"
-          ? "bg-red-950 border-red-700 text-red-200"
-          : type === "success"
-          ? "bg-orange-950 border-orange-500 text-orange-200"
-          : "bg-neutral-900 border-neutral-700 text-neutral-100");
-      el.classList.remove("hidden");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+async function fetchSheetData() {
+  const statusEl = document.getElementById("syncStatus");
+  statusEl.textContent = "Syncing...";
+  try {
+    const res = await fetch(SCRIPT_URL);
+    const data = await res.json();
+    if (data.ok) {
+      state = {
+        stores: (data.stores || []).filter(s => !s.status || String(s.status).trim() === "" || String(s.status).trim().toLowerCase() === "approved"),
+        employees: data.employees || [],
+        logs: data.logs || [],
+        manualLogs: data.manualLogs || [],
+        requests: data.requests || []
+      };
+      statusEl.textContent = `Synced · ${state.logs.length} logs`;
+      renderAll();
     }
+  } catch {
+    statusEl.textContent = "Sync error";
+  }
+}
 
-    function parseStaffRole(roleInput) {
-      try {
-        if (typeof roleInput === 'string' && roleInput.startsWith('{')) {
-          return JSON.parse(roleInput);
-        }
-      } catch (e) {}
-      if (roleInput && roleInput.includes("|")) {
-        const [id, pass] = roleInput.split("|");
-        return { loginId: id.trim(), pass: pass.trim(), role: "General Staff", shift: "Morning" };
-      }
-      return { loginId: (roleInput || "emp").trim().toLowerCase(), pass: "1234", role: "General Staff", shift: "Morning" };
-    }
+async function postSheet(payload) {
+  await fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+}
 
-    async function fetchSheetData() {
-      const statusEl = document.getElementById("syncStatus");
-      statusEl.textContent = "Syncing...";
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        if (data.ok) {
-          state = {
-            stores: (data.stores || []).filter(s => s.status === 'Approved'),
-            employees: data.employees || [],
-            logs: data.logs || [],
-            manualLogs: data.manualLogs || [],
-            requests: data.requests || []
-          };
-          statusEl.textContent = `Synced · ${state.logs.length} logs`;
-          renderAll();
-        }
-      } catch {
-        statusEl.textContent = "Sync error";
-      }
-    }
+function distanceMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000, rad = d => d * Math.PI / 180;
+  const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
 
-    async function postSheet(payload) {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-    }
+function getCurrentPosition() {
+  return new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 12000 }));
+}
 
-    function distanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000, rad = d => d * Math.PI / 180;
-      const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-    }
+setInterval(() => {
+  document.getElementById("clockBadge").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}, 1000);
 
-    function getCurrentPosition() {
-      return new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 12000 }));
-    }
+document.getElementById("refreshBtn").addEventListener("click", fetchSheetData);
 
-    setInterval(() => {
-      document.getElementById("clockBadge").textContent = new Date().toLocaleTimeString([], {
-        hour: "2-digit", minute: "2-digit", second: "2-digit"
-      });
-    }, 1000);
-
-    document.getElementById("refreshBtn").addEventListener("click", fetchSheetData);
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const id = document.getElementById("loginIdInput").value.trim();
-      const pass = document.getElementById("loginPassInput").value.trim();
-
-      if (id.toLowerCase() === ADMIN_ID.toLowerCase() && pass === ADMIN_PASS) {
-        currentUser = { isAdmin: true, name: "Admin", loginId: ADMIN_ID };
-        document.getElementById("adminDateFilter").value = getLocalDateStr();
-        updateView();
-        fetchSheetData();
-        return;
-      }
-
-      if (!state.employees.length) await fetchSheetData();
-      const match = state.employees.find(emp => {
-        const c = parseStaffRole(emp.role);
-        return (c.loginId.toLowerCase() === id.toLowerCase() || emp.name.toLowerCase() === id.toLowerCase()) && c.pass === pass;
-      });
-
-      if (!match) return showToast("Invalid Login ID or Password.", "error");
-
-      const c = parseStaffRole(match.role);
-      if (c.pass === "1234") {
-        document.getElementById("passwordModal").classList.remove("hidden");
-        return;
-      }
-
-      currentUser = { isAdmin: false, id: match.id, name: match.name, role: c.role, shift: c.shift, storeCode: match.storeCode };
-      document.getElementById("checkInStoreCode").value = match.storeCode || "Unassigned";
-      document.getElementById("loggedUserHeading").textContent = `Hi Welcome, ${match.name}`;
-      updateView();
-      renderEmpDashboard();
-    });
-
-    document.getElementById("resetPassForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const newPass = document.getElementById("newPassInput").value.trim();
-      const confirmPass = document.getElementById("confirmPassInput").value.trim();
-      if (newPass !== confirmPass) return showToast("Passwords do not match.", "error");
-      const id = document.getElementById("loginIdInput").value.trim();
-      const match = state.employees.find(emp => {
-        const c = parseStaffRole(emp.role);
-        return c.loginId.toLowerCase() === id.toLowerCase();
-      });
-      const c = parseStaffRole(match.role);
-      const updatedCreds = JSON.stringify({ loginId: c.loginId, pass: newPass, role: c.role, shift: c.shift });
-      
-      await postSheet({
-        type: "save_employee",
-        data: { id: match.id, name: match.name, role: updatedCreds, storeCode: match.storeCode }
-      });
-      document.getElementById("passwordModal").classList.add("hidden");
-      showToast("Password updated! Please login again.", "success");
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      currentUser = null;
-      if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
-      mediaStream = null;
-      document.getElementById("loginForm").reset();
-      updateView();
-    });
-
-    function updateView() {
-      document.getElementById("loginView").classList.toggle("hidden", !!currentUser);
-      document.getElementById("employeeView").classList.toggle("hidden", !currentUser || currentUser.isAdmin);
-      document.getElementById("adminView").classList.toggle("hidden", !currentUser || !currentUser.isAdmin);
-      document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
-      if (currentUser && currentUser.isAdmin) renderAll();
-    }
-
-    const video = document.getElementById("cameraVideo");
-    const canvas = document.getElementById("photoCanvas");
-    const placeholder = document.getElementById("cameraPlaceholder");
-    const captureBtn = document.getElementById("captureBtn");
-    const captureBadge = document.getElementById("captureBadge");
-
-    document.getElementById("startCamBtn").addEventListener("click", async () => {
-      try {
-        if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-        video.srcObject = mediaStream;
-        video.classList.remove("hidden");
-        canvas.classList.add("hidden");
-        placeholder.classList.add("hidden");
-        captureBadge.classList.add("hidden");
-        captureBtn.disabled = false;
-        capturedPhotoData = null;
-      } catch {
-        showToast("Camera permission denied.", "error");
-      }
-    });
-
-    captureBtn.addEventListener("click", () => {
-      if (!mediaStream) return;
-      const targetW = 240;
-      const scale = targetW / (video.videoWidth || 640);
-      canvas.width = targetW;
-      canvas.height = Math.round((video.videoHeight || 480) * scale);
-      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      capturedPhotoData = canvas.toDataURL("image/jpeg", 0.3);
-      video.classList.add("hidden");
-      canvas.classList.remove("hidden");
-      captureBadge.classList.remove("hidden");
-      mediaStream.getTracks().forEach(t => t.stop());
-      mediaStream = null;
-      captureBtn.disabled = true;
-    });
-
-    document.getElementById("submitAttendanceBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      const storeCode = document.getElementById("checkInStoreCode").value.trim().toUpperCase();
-      const action = document.getElementById("checkInAction").value;
-      if (!storeCode) return showToast("Enter your Store Code.", "error");
-      if (!capturedPhotoData) return showToast("Capture a live photo first.", "error");
-
-      const todayStr = getLocalDateStr();
-      const hasToday = state.logs.some(l => l.employeeName === currentUser.name && l.action === action && getLocalDateStr(l.timestamp) === todayStr);
-      if (hasToday) return showToast(`You have already submitted ${action} today.`, "error");
-
-      const btn = document.getElementById("submitAttendanceBtn");
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
-      try {
-        const pos = await getCurrentPosition();
-        const { latitude, longitude } = pos.coords;
-        const store = state.stores.find(s => s.code.toUpperCase() === storeCode);
-        if (!store) return showToast("Store not found.", "error");
-        const distanceM = distanceMeters(latitude, longitude, store.lat, store.lng);
-        if (distanceM > store.radius) return showToast(`Out of range! Distance: ${distanceM}m (Max: ${store.radius}m).`, "error");
-
-        await postSheet({
-          type: "add_log",
-          data: {
-            id: "log_" + Date.now(),
-            timestamp: new Date().toISOString(),
-            employeeName: currentUser.name,
-            role: currentUser.role || "",
-            storeCode,
-            action,
-            lat: Number(latitude.toFixed(6)),
-            lng: Number(longitude.toFixed(6)),
-            distanceM,
-            geofenceStatus: "Inside",
-            photo: capturedPhotoData
-          }
-        });
-        capturedPhotoData = null;
-        canvas.classList.add("hidden");
-        captureBadge.classList.add("hidden");
-        placeholder.classList.remove("hidden");
-        showToast(`${action} synced!`, "success");
-        setTimeout(fetchSheetData, 1000);
-      } catch {
-        showToast("Location permission is required for attendance.", "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit Attendance";
-      }
-    });
-
-    document.getElementById("requestForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await postSheet({
-        type: "save_request",
-        data: {
-          id: "req_" + Date.now(),
-          employeeName: currentUser.name,
-          type: document.getElementById("reqType").value,
-          date: document.getElementById("reqDate").value,
-          reason: document.getElementById("reqReason").value,
-          status: "Pending"
-        }
-      });
-      e.target.reset();
-      showToast("Request submitted for approval.", "success");
-      setTimeout(fetchSheetData, 800);
-    });
-
-    document.getElementById("useCurrentLocBtn").addEventListener("click", async () => {
-      try {
-        const pos = await getCurrentPosition();
-        document.getElementById("storeLatInput").value = pos.coords.latitude.toFixed(6);
-        document.getElementById("storeLngInput").value = pos.coords.longitude.toFixed(6);
-        showToast("Coordinates filled.", "success");
-      } catch {
-        showToast("Could not get GPS.", "error");
-      }
-    });
-
-    document.getElementById("storeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await postSheet({
-        type: "save_store",
-        data: {
-          id: document.getElementById("editStoreId").value || "s_" + Date.now(),
-          code: document.getElementById("storeCodeInput").value.trim().toUpperCase(),
-          lat: parseFloat(document.getElementById("storeLatInput").value),
-          lng: parseFloat(document.getElementById("storeLngInput").value),
-          radius: parseInt(document.getElementById("storeRadiusInput").value, 10),
-          status: document.getElementById("storeStatus").value || "Approved"
-        }
-      });
-      e.target.reset();
-      showToast("Store submitted for processing.", "success");
-      setTimeout(fetchSheetData, 800);
-    });
-
-    window.deleteStore = async (id) => {
-      await postSheet({ type: "delete_store", id });
-      showToast("Store deleted.");
-      setTimeout(fetchSheetData, 800);
-    };
-
-    document.getElementById("addEmpBtn").addEventListener("click", () => {
-      const f = document.getElementById("empForm");
-      if (f.classList.contains("hidden")) {
-        document.getElementById("editEmpId").value = "";
-        document.getElementById("empNameInput").value = "";
-        document.getElementById("empLoginIdInput").value = "";
-        document.getElementById("empRoleInput").value = "General Staff";
-        document.getElementById("empShiftInput").value = "Morning";
-        document.getElementById("empStoreInput").value = "";
-        f.classList.remove("hidden");
-      } else {
-        f.classList.add("hidden");
-      }
-    });
-
-    document.getElementById("empForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const loginId = document.getElementById("empLoginIdInput").value.trim();
-      const role = document.getElementById("empRoleInput").value;
-      const shift = document.getElementById("empShiftInput").value;
-
-      const editId = document.getElementById("editEmpId").value;
-      const existingEmp = state.employees.find(emp => emp.id === editId);
-      const existingPass = existingEmp ? parseStaffRole(existingEmp.role).pass : "1234";
-
-      const existing = state.employees.find(e => parseStaffRole(e.role).loginId.toLowerCase() === loginId.toLowerCase() && e.id !== editId);
-      if (existing) return showToast("This Login ID already exists.", "error");
-
-      const credsObj = JSON.stringify({
-        loginId: loginId,
-        pass: existingPass,
-        role: role,
-        shift: shift
-      });
-
-      await postSheet({
-        type: "save_employee",
-        data: {
-          id: editId || "e_" + Date.now(),
-          name: document.getElementById("empNameInput").value.trim(),
-          role: credsObj,
-          storeCode: document.getElementById("empStoreInput").value.trim().toUpperCase()
-        }
-      });
-      e.target.reset();
-      document.getElementById("empForm").classList.add("hidden");
-      showToast("Employee saved.", "success");
-      setTimeout(fetchSheetData, 800);
-    });
-
-    window.editEmp = async (id) => {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      const creds = parseStaffRole(emp.role);
-      document.getElementById("editEmpId").value = emp.id;
-      document.getElementById("empNameInput").value = emp.name;
-      document.getElementById("empLoginIdInput").value = creds.loginId;
-      document.getElementById("empRoleInput").value = creds.role || "General Staff";
-      document.getElementById("empShiftInput").value = creds.shift || "Morning";
-      document.getElementById("empStoreInput").value = emp.storeCode;
-      document.getElementById("empForm").classList.remove("hidden");
-    };
-
-    window.resetEmpPass = async (id) => {
-      const emp = state.employees.find(e => e.id === id);
-      if (!emp) return;
-      const creds = parseStaffRole(emp.role);
-      creds.pass = "1234";
-      await postSheet({
-        type: "save_employee",
-        data: {
-          id: emp.id,
-          name: emp.name,
-          role: JSON.stringify(creds),
-          storeCode: emp.storeCode
-        }
-      });
-      showToast("Password reset to 1234.", "success");
-      setTimeout(fetchSheetData, 800);
-    };
-
-    window.deleteEmp = async (id) => {
-      await postSheet({ type: "delete_employee", id });
-      showToast("Employee deleted.");
-      setTimeout(fetchSheetData, 800);
-    };
-
-    window.updateRequest = async (id, status) => {
-      await postSheet({ type: "update_request", id, status });
-      showToast(`Request ${status}.`);
-      setTimeout(fetchSheetData, 800);
-    };
-
-    document.getElementById("manualAttendanceForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await postSheet({
-        type: "save_manualLog",
-        data: {
-          id: "man_" + Date.now(),
-          employeeName: document.getElementById("manualEmpName").value,
-          date: document.getElementById("manualDate").value,
-          status: document.getElementById("manualStatus").value,
-          remarks: document.getElementById("manualRemarks").value,
-          addedBy: currentUser.name
-        }
-      });
-      e.target.reset();
-      showToast("Manual record added.", "success");
-      setTimeout(fetchSheetData, 800);
-    });
-
-    function showPhoto(src, info) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('modalInfo').textContent = info;
-      document.getElementById('photoModal').classList.remove('hidden');
-    }
-
-    function calculateDurations(empName) {
-      const logs = state.logs.filter(l => l.employeeName === empName);
-      const manual = state.manualLogs.filter(l => l.employeeName === empName);
-      const dates = new Map();
-
-      logs.forEach(l => {
-        const d = getLocalDateStr(l.timestamp);
-        if (!dates.has(d)) dates.set(d, { checkIn: null, checkOut: null, totalMs: 0 });
-        const obj = dates.get(d);
-        if (l.action === 'Check-In') obj.checkIn = new Date(l.timestamp).getTime();
-        else if (l.action === 'Check-Out') obj.checkOut = new Date(l.timestamp).getTime();
-      });
-
-      let full = 0, half = 0, absents = 0;
-      dates.forEach(val => {
-        let h = 0;
-        if (val.checkIn && val.checkOut) {
-          h = (val.checkOut - val.checkIn) / 3600000;
-        } else if (val.checkIn) {
-          h = (new Date().getTime() - val.checkIn) / 3600000;
-        }
-        if (h >= 5) full++;
-        else if (h >= 0.1 && h < 5) half++;
-      });
-
-      manual.forEach(row => {
-        const d = row.date;
-        const entry = dates.has(d) ? dates.get(d) : { checkIn: null, checkOut: null };
-        if (!entry.checkIn && !entry.checkOut) {
-          if (row.status === 'Full Day') full++;
-          if (row.status === 'Half Day') half++;
-          if (row.status === 'Absent') absents++;
-        }
-      });
-
-      const total = full + half + absents;
-      return { total, full, half, absents };
-    }
-
-    function renderEmpDashboard() {
-      if (!currentUser) return;
-      const stats = calculateDurations(currentUser.name);
-      document.getElementById('empTotalDays').textContent = `${stats.total} Days`;
-      document.getElementById('empFullDays').textContent = stats.full;
-      document.getElementById('empHalfDays').textContent = stats.half;
-      document.getElementById('empAbsents').textContent = stats.absents;
-    }
-
-    function renderLiveHours() {
-      const todayStr = getLocalDateStr();
-      const todayLogs = state.logs
-        .filter(l => getLocalDateStr(l.timestamp) === todayStr)
-        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-
-      const byEmp = {};
-      todayLogs.forEach(l => {
-        if (!byEmp[l.employeeName]) {
-          byEmp[l.employeeName] = { store: l.storeCode, checkIn: null, totalMs: 0, active: false };
-        }
-        const rec = byEmp[l.employeeName];
-        rec.store = l.storeCode;
-        const ts = new Date(l.timestamp).getTime();
-        if (l.action === "Check-In") { rec.checkIn = ts; rec.active = true; }
-        else if (l.action === "Check-Out" && rec.checkIn) { rec.totalMs += Math.max(0, ts - rec.checkIn); rec.checkIn = null; rec.active = false; }
-      });
-
-      const names = Object.keys(byEmp);
-      const el = document.getElementById("liveHoursTable");
-      if (!names.length) {
-        el.innerHTML = `<p class="text-xs text-neutral-500">No check-ins recorded today yet.</p>`;
-        return;
-      }
-
-      function formatDuration(ms) {
-        const totalSec = Math.max(0, Math.floor(ms / 1000));
-        return `${String(Math.floor(totalSec / 3600)).padStart(2, "0")}:${String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
-      }
-
-      el.innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Store</th><th class="py-2 pr-2">Status</th><th class="py-2 text-right">Live Hours</th></tr></thead>
-        <tbody>${names.map(name => {
-          const r = byEmp[name];
-          const liveMs = r.totalMs + (r.active && r.checkIn ? Date.now() - r.checkIn : 0);
-          return `<tr class="border-b border-neutral-900"><td class="py-2 pr-2 font-medium text-white">${name}</td><td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td><td class="py-2 pr-2">${r.active ? `<span class="text-orange-400 font-semibold">● Online</span>` : `<span class="text-neutral-500">Checked Out</span>`}</td><td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td></tr>`;
-        }).join("")}</tbody></table>`;
-    }
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!state.logs.length) return showToast("No logs to export.", "error");
-      const headers = ["Timestamp", "Employee", "Store", "Action", "Lat", "Lng", "Distance(m)", "Geofence"];
-      const rows = state.logs.map(l => [
-        new Date(l.timestamp).toLocaleString().replace(/,/g, ""),
-        l.employeeName, l.storeCode, l.action, l.lat, l.lng, l.distanceM ?? "", l.geofenceStatus
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
-      a.download = `hanumant-attendance-${getLocalDateStr()}.csv`;
-      a.click();
-    });
-
-    function renderAll() {
-      renderLiveHours();
-
-      const selectedDate = document.getElementById("adminDateFilter").value || getLocalDateStr();
-      const filteredLogs = state.logs.filter(l => getLocalDateStr(l.timestamp) === selectedDate);
-      const filteredManual = state.manualLogs.filter(l => l.date === selectedDate);
-
-      document.getElementById("adminTotalEmp").textContent = state.employees.length;
-      document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.status === 'Approved').length;
-      document.getElementById("adminPendingRequests").textContent = state.requests.filter(r => r.status === 'Pending').length;
-
-      const presentSet = new Set();
-      filteredLogs.forEach(l => presentSet.add(l.employeeName));
-      filteredManual.forEach(m => presentSet.add(m.employeeName));
-      document.getElementById("adminPresentToday").textContent = presentSet.size;
-
-      const selEmp = document.getElementById("adminEmpSelect").value;
-      const empSelect = document.getElementById("adminEmpSelect");
-      if (empSelect.options.length === 1) {
-        state.employees.forEach(e => {
-          const opt = document.createElement("option");
-          opt.value = e.name; opt.textContent = e.name;
-          empSelect.appendChild(opt);
-        });
-      }
-
-      if (selEmp !== "ALL") {
-        const stats = calculateDurations(selEmp);
-        document.getElementById("kpiTotal").textContent = `${stats.total} Days`;
-        document.getElementById("kpiFull").textContent = stats.full;
-        document.getElementById("kpiHalf").textContent = stats.half;
-      } else {
-        document.getElementById("kpiTotal").textContent = "-";
-        document.getElementById("kpiFull").textContent = "-";
-        document.getElementById("kpiHalf").textContent = "-";
-      }
-
-      document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th class="py-2">Status</th><th></th></tr></thead>
-        <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
-          <td class="py-2 font-semibold text-orange-400">${s.code}</td>
-          <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
-          <td class="py-2 text-neutral-300">${s.radius}m</td>
-          <td class="py-2">${s.status}</td>
-          <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
-        </tr>`).join("")}</tbody></table>`;
-
-      document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials (ID/Role/Shift)</th><th class="py-2">Store</th><th></th></tr></thead>
-        <tbody>${state.employees.map(e => {
-          const c = parseStaffRole(e.role);
-          return `<tr class="border-b border-neutral-900">
-            <td class="py-2 font-medium text-white">${e.name}</td>
-            <td class="py-2">
-              <span class="font-mono text-[11px] text-neutral-300">${c.loginId}</span>
-              <span class="mx-1 text-neutral-500">|</span>
-              <span class="text-orange-300 text-xs">${c.role || 'General Staff'}</span>
-              <span class="mx-1 text-neutral-500">|</span>
-              <span class="text-neutral-400 text-xs">${c.shift || 'Morning'}</span>
-            </td>
-            <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
-            <td class="py-2 text-right space-x-2">
-              <button onclick="editEmp('${e.id}')" class="text-orange-400 hover:underline">Edit</button>
-              <button onclick="resetEmpPass('${e.id}')" class="text-amber-400 hover:underline">Reset Pass</button>
-              <button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button>
-            </td>
-          </tr>`;
-        }).join("")}</tbody></table>`;
-
-      document.getElementById("requestsTable").innerHTML = !state.requests.length ? `<p class="text-xs text-neutral-500">No requests.</p>` : `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Employee</th><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Status</th><th></th></tr></thead>
-        <tbody>${state.requests.map(r => `<tr class="border-b border-neutral-900">
-          <td class="py-2 font-medium text-white">${r.employeeName}</td>
-          <td class="py-2 text-orange-400">${r.type}</td>
-          <td class="py-2 text-neutral-300">${r.date}</td>
-          <td class="py-2">${r.status}</td>
-          <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button onclick="updateRequest('${r.id}', 'Approved')" class="text-emerald-400 hover:underline">Approve</button> <button onclick="updateRequest('${r.id}', 'Rejected')" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
-        </tr>`).join("")}</tbody></table>`;
-
-      const manSelect = document.getElementById("manualEmpName");
-      state.employees.forEach(e => {
-        if (![...manSelect.options].some(o => o.value === e.name)) {
-          const opt = document.createElement("option");
-          opt.value = e.name; opt.textContent = e.name;
-          manSelect.appendChild(opt);
-        }
-      });
-
-      document.getElementById("adminLogsTable").innerHTML = !filteredLogs.length
-        ? `<p class="text-xs text-neutral-500">No logs for this date.</p>`
-        : `<table class="w-full text-xs text-left">
-          <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
-          <tbody>${filteredLogs.map(l => `<tr class="border-b border-neutral-900">
-            <td class="py-2 pr-2 cursor-pointer" onclick="showPhoto('${l.photo}', '${l.employeeName} - ${l.timestamp}')">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80" />` : "—"}</td>
-            <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
-            <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-orange-400">${new Date(l.timestamp).toLocaleString()}</div></td>
-            <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null ? `(${l.distanceM}m)` : ""}</span></td>
-          </tr>`).join("")}</tbody></table>`;
-    }
-
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("loginIdInput").value.trim();
+  const pass = document.getElementById("loginPassInput").value.trim();
+  if (id.toLowerCase() === ADMIN_ID.toLowerCase() && pass === ADMIN_PASS) {
+    currentUser = { isAdmin: true, name: "Admin", loginId: ADMIN_ID };
+    document.getElementById("adminDateFilter").value = getLocalDateStr();
+    updateView();
     fetchSheetData();
-  </script>
+    return;
+  }
+  if (!state.employees.length) await fetchSheetData();
+  const match = state.employees.find(emp => {
+    const c = parseStaffRole(emp.role);
+    return (c.loginId.toLowerCase() === id.toLowerCase() || emp.name.toLowerCase() === id.toLowerCase()) && c.pass === pass;
+  });
+  if (!match) return showToast("Invalid Login ID or Password.", "error");
+  const c = parseStaffRole(match.role);
+  if (c.pass === "1234") {
+    document.getElementById("passwordModal").classList.remove("hidden");
+    return;
+  }
+  currentUser = { isAdmin: false, id: match.id, name: match.name, role: c.role, shift: c.shift, storeCode: match.storeCode };
+  document.getElementById("checkInStoreCode").value = match.storeCode || "Unassigned";
+  document.getElementById("loggedUserHeading").textContent = `Hi Welcome, ${match.name}`;
+  updateView();
+  renderEmpDashboard();
+});
+
+document.getElementById("resetPassForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const newPass = document.getElementById("newPassInput").value.trim();
+  const confirmPass = document.getElementById("confirmPassInput").value.trim();
+  if (newPass !== confirmPass) return showToast("Passwords do not match.", "error");
+  const id = document.getElementById("loginIdInput").value.trim();
+  const match = state.employees.find(emp => {
+    const c = parseStaffRole(emp.role);
+    return c.loginId.toLowerCase() === id.toLowerCase();
+  });
+  const c = parseStaffRole(match.role);
+  const updatedCreds = JSON.stringify({ loginId: c.loginId, pass: newPass, role: c.role, shift: c.shift });
+  await postSheet({
+    type: "save_employee",
+    data: { id: match.id, name: match.name, role: updatedCreds, storeCode: match.storeCode }
+  });
+  document.getElementById("passwordModal").classList.add("hidden");
+  showToast("Password updated! Please login again.", "success");
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  currentUser = null;
+  if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+  mediaStream = null;
+  document.getElementById("loginForm").reset();
+  updateView();
+});
+
+function updateView() {
+  document.getElementById("loginView").classList.toggle("hidden", !!currentUser);
+  document.getElementById("employeeView").classList.toggle("hidden", !currentUser || currentUser.isAdmin);
+  document.getElementById("adminView").classList.toggle("hidden", !currentUser || !currentUser.isAdmin);
+  document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
+  if (currentUser && currentUser.isAdmin) renderAll();
+}
+
+const video = document.getElementById("cameraVideo");
+const canvas = document.getElementById("photoCanvas");
+const placeholder = document.getElementById("cameraPlaceholder");
+const captureBtn = document.getElementById("captureBtn");
+const captureBadge = document.getElementById("captureBadge");
+
+document.getElementById("startCamBtn").addEventListener("click", async () => {
+  try {
+    if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    video.srcObject = mediaStream;
+    video.classList.remove("hidden");
+    canvas.classList.add("hidden");
+    placeholder.classList.add("hidden");
+    captureBadge.classList.add("hidden");
+    captureBtn.disabled = false;
+    capturedPhotoData = null;
+  } catch {
+    showToast("Camera permission denied.", "error");
+  }
+});
+
+captureBtn.addEventListener("click", () => {
+  if (!mediaStream) return;
+  const targetW = 240;
+  const scale = targetW / (video.videoWidth || 640);
+  canvas.width = targetW;
+  canvas.height = Math.round((video.videoHeight || 480) * scale);
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  capturedPhotoData = canvas.toDataURL("image/jpeg", 0.3);
+  video.classList.add("hidden");
+  canvas.classList.remove("hidden");
+  captureBadge.classList.remove("hidden");
+  mediaStream.getTracks().forEach(t => t.stop());
+  mediaStream = null;
+  captureBtn.disabled = true;
+});
+
+document.getElementById("submitAttendanceBtn").addEventListener("click", async () => {
+  if (!currentUser) return;
+  const storeCode = document.getElementById("checkInStoreCode").value.trim().toUpperCase();
+  const action = document.getElementById("checkInAction").value;
+  if (!storeCode) return showToast("Enter your Store Code.", "error");
+  if (!capturedPhotoData) return showToast("Capture a live photo first.", "error");
+  const todayStr = getLocalDateStr();
+  const hasToday = state.logs.some(l => l.employeeName === currentUser.name && l.action === action && getLocalDateStr(l.timestamp) === todayStr);
+  if (hasToday) return showToast(`You have already submitted ${action} today.`, "error");
+  const btn = document.getElementById("submitAttendanceBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+  try {
+    const pos = await getCurrentPosition();
+    const { latitude, longitude } = pos.coords;
+    const store = state.stores.find(s => s.code.toUpperCase() === storeCode);
+    if (!store) return showToast("Store not found.", "error");
+    const distanceM = distanceMeters(latitude, longitude, store.lat, store.lng);
+    if (distanceM > store.radius) return showToast(`Out of range! Distance: ${distanceM}m (Max: ${store.radius}m).`, "error");
+    await postSheet({
+      type: "add_log",
+      data: {
+        id: "log_" + Date.now(),
+        timestamp: new Date().toISOString(),
+        employeeName: currentUser.name,
+        role: currentUser.role || "",
+        storeCode,
+        action,
+        lat: Number(latitude.toFixed(6)),
+        lng: Number(longitude.toFixed(6)),
+        distanceM,
+        geofenceStatus: "Inside",
+        photo: capturedPhotoData
+      }
+    });
+    capturedPhotoData = null;
+    canvas.classList.add("hidden");
+    captureBadge.classList.add("hidden");
+    placeholder.classList.remove("hidden");
+    showToast(`${action} synced!`, "success");
+    setTimeout(fetchSheetData, 1000);
+  } catch {
+    showToast("Location permission is required for attendance.", "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Submit Attendance";
+  }
+});
+
+document.getElementById("requestForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await postSheet({
+    type: "save_request",
+    data: {
+      id: "req_" + Date.now(),
+      employeeName: currentUser.name,
+      type: document.getElementById("reqType").value,
+      date: document.getElementById("reqDate").value,
+      reason: document.getElementById("reqReason").value,
+      status: "Pending"
+    }
+  });
+  e.target.reset();
+  showToast("Request submitted for approval.", "success");
+  setTimeout(fetchSheetData, 800);
+});
+
+document.getElementById("useCurrentLocBtn").addEventListener("click", async () => {
+  try {
+    const pos = await getCurrentPosition();
+    document.getElementById("storeLatInput").value = pos.coords.latitude.toFixed(6);
+    document.getElementById("storeLngInput").value = pos.coords.longitude.toFixed(6);
+    showToast("Coordinates filled.", "success");
+  } catch {
+    showToast("Could not get GPS.", "error");
+  }
+});
+
+document.getElementById("storeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = document.getElementById("storeCodeInput").value.trim().toUpperCase();
+  const lat = parseFloat(document.getElementById("storeLatInput").value);
+  const lng = parseFloat(document.getElementById("storeLngInput").value);
+  const radius = parseInt(document.getElementById("storeRadiusInput").value, 10);
+
+  if (!code || Number.isNaN(lat) || Number.isNaN(lng) || Number.isNaN(radius)) {
+    return showToast("Enter valid code, latitude, longitude, and radius.", "error");
+  }
+
+  const editId = document.getElementById("editStoreId").value;
+  await postSheet({
+    type: "save_store",
+    data: {
+      id: editId || "s_" + Date.now(),
+      code,
+      lat,
+      lng,
+      radius,
+      status: document.getElementById("storeStatus").value || "Approved"
+    }
+  });
+
+  e.target.reset();
+  document.getElementById("editStoreId").value = "";
+  document.getElementById("storeStatus").value = "Approved";
+  showToast("Store submitted for processing.", "success");
+  setTimeout(fetchSheetData, 1500);
+});
+
+window.deleteStore = async (id) => {
+  await postSheet({ type: "delete_store", id });
+  showToast("Store deleted.");
+  setTimeout(fetchSheetData, 800);
+};
+
+document.getElementById("addEmpBtn").addEventListener("click", () => {
+  const f = document.getElementById("empForm");
+  if (f.classList.contains("hidden")) {
+    document.getElementById("editEmpId").value = "";
+    document.getElementById("empNameInput").value = "";
+    document.getElementById("empLoginIdInput").value = "";
+    document.getElementById("empRoleInput").value = "General Staff";
+    document.getElementById("empShiftInput").value = "Morning";
+    document.getElementById("empStoreInput").value = "";
+    f.classList.remove("hidden");
+  } else {
+    f.classList.add("hidden");
+  }
+});
+
+document.getElementById("empForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const loginId = document.getElementById("empLoginIdInput").value.trim();
+  const role = document.getElementById("empRoleInput").value;
+  const shift = document.getElementById("empShiftInput").value;
+  const editId = document.getElementById("editEmpId").value;
+  const existingEmp = state.employees.find(emp => emp.id === editId);
+  const existingPass = existingEmp ? parseStaffRole(existingEmp.role).pass : "1234";
+  const existing = state.employees.find(e => parseStaffRole(e.role).loginId.toLowerCase() === loginId.toLowerCase() && e.id !== editId);
+  if (existing) return showToast("This Login ID already exists.", "error");
+  const credsObj = JSON.stringify({ loginId: loginId, pass: existingPass, role: role, shift: shift });
+  await postSheet({
+    type: "save_employee",
+    data: {
+      id: editId || "e_" + Date.now(),
+      name: document.getElementById("empNameInput").value.trim(),
+      role: credsObj,
+      storeCode: document.getElementById("empStoreInput").value.trim().toUpperCase()
+    }
+  });
+  e.target.reset();
+  document.getElementById("empForm").classList.add("hidden");
+  showToast("Employee saved.", "success");
+  setTimeout(fetchSheetData, 800);
+});
+
+window.editEmp = async (id) => {
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+  const creds = parseStaffRole(emp.role);
+  document.getElementById("editEmpId").value = emp.id;
+  document.getElementById("empNameInput").value = emp.name;
+  document.getElementById("empLoginIdInput").value = creds.loginId;
+  document.getElementById("empRoleInput").value = creds.role || "General Staff";
+  document.getElementById("empShiftInput").value = creds.shift || "Morning";
+  document.getElementById("empStoreInput").value = emp.storeCode;
+  document.getElementById("empForm").classList.remove("hidden");
+};
+
+window.resetEmpPass = async (id) => {
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+  const creds = parseStaffRole(emp.role);
+  creds.pass = "1234";
+  await postSheet({
+    type: "save_employee",
+    data: { id: emp.id, name: emp.name, role: JSON.stringify(creds), storeCode: emp.storeCode }
+  });
+  showToast("Password reset to 1234.", "success");
+  setTimeout(fetchSheetData, 800);
+};
+
+window.deleteEmp = async (id) => {
+  await postSheet({ type: "delete_employee", id });
+  showToast("Employee deleted.");
+  setTimeout(fetchSheetData, 800);
+};
+
+window.updateRequest = async (id, status) => {
+  await postSheet({ type: "update_request", id, status });
+  showToast(`Request ${status}.`);
+  setTimeout(fetchSheetData, 800);
+};
+
+document.getElementById("manualAttendanceForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await postSheet({
+    type: "save_manualLog",
+    data: {
+      id: "man_" + Date.now(),
+      employeeName: document.getElementById("manualEmpName").value,
+      date: document.getElementById("manualDate").value,
+      status: document.getElementById("manualStatus").value,
+      remarks: document.getElementById("manualRemarks").value,
+      addedBy: currentUser.name
+    }
+  });
+  e.target.reset();
+  showToast("Manual record added.", "success");
+  setTimeout(fetchSheetData, 800);
+});
+
+function showPhoto(src, info) {
+  document.getElementById('modalImg').src = src;
+  document.getElementById('modalInfo').textContent = info;
+  document.getElementById('photoModal').classList.remove('hidden');
+}
+
+function calculateDurations(empName) {
+  const logs = state.logs.filter(l => l.employeeName === empName);
+  const manual = state.manualLogs.filter(l => l.employeeName === empName);
+  const dates = new Map();
+  logs.forEach(l => {
+    const d = getLocalDateStr(l.timestamp);
+    if (!dates.has(d)) dates.set(d, { checkIn: null, checkOut: null, totalMs: 0 });
+    const obj = dates.get(d);
+    if (l.action === 'Check-In') obj.checkIn = new Date(l.timestamp).getTime();
+    else if (l.action === 'Check-Out') obj.checkOut = new Date(l.timestamp).getTime();
+  });
+  let full = 0, half = 0, absents = 0;
+  dates.forEach(val => {
+    let h = 0;
+    if (val.checkIn && val.checkOut) {
+      h = (val.checkOut - val.checkIn) / 3600000;
+    } else if (val.checkIn) {
+      h = (new Date().getTime() - val.checkIn) / 3600000;
+    }
+    if (h >= 5) full++;
+    else if (h >= 0.1 && h < 5) half++;
+  });
+  manual.forEach(row => {
+    const d = row.date;
+    const entry = dates.has(d) ? dates.get(d) : { checkIn: null, checkOut: null };
+    if (!entry.checkIn && !entry.checkOut) {
+      if (row.status === 'Full Day') full++;
+      if (row.status === 'Half Day') half++;
+      if (row.status === 'Absent') absents++;
+    }
+  });
+  const total = full + half + absents;
+  return { total, full, half, absents };
+}
+
+function renderEmpDashboard() {
+  if (!currentUser) return;
+  const stats = calculateDurations(currentUser.name);
+  document.getElementById('empTotalDays').textContent = `${stats.total} Days`;
+  document.getElementById('empFullDays').textContent = stats.full;
+  document.getElementById('empHalfDays').textContent = stats.half;
+  document.getElementById('empAbsents').textContent = stats.absents;
+}
+
+function renderLiveHours() {
+  const todayStr = getLocalDateStr();
+  const todayLogs = state.logs
+    .filter(l => getLocalDateStr(l.timestamp) === todayStr)
+    .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+  const byEmp = {};
+  todayLogs.forEach(l => {
+    if (!byEmp[l.employeeName]) {
+      byEmp[l.employeeName] = { store: l.storeCode, checkIn: null, totalMs: 0, active: false };
+    }
+    const rec = byEmp[l.employeeName];
+    rec.store = l.storeCode;
+    const ts = new Date(l.timestamp).getTime();
+    if (l.action === "Check-In") {
+      rec.checkIn = ts;
+      rec.active = true;
+    } else if (l.action === "Check-Out" && rec.checkIn) {
+      rec.totalMs += Math.max(0, ts - rec.checkIn);
+      rec.checkIn = null;
+      rec.active = false;
+    }
+  });
+  const names = Object.keys(byEmp);
+  const el = document.getElementById("liveHoursTable");
+  if (!names.length) {
+    el.innerHTML = `<p class="text-xs text-neutral-500">No check-ins recorded today yet.</p>`;
+    return;
+  }
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    return `${String(Math.floor(totalSec / 3600)).padStart(2, "0")}:${String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
+  }
+  el.innerHTML = `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Store</th><th class="py-2 pr-2">Status</th><th class="py-2 text-right">Live Hours</th></tr></thead>
+    <tbody>${names.map(name => {
+      const r = byEmp[name];
+      const liveMs = r.totalMs + (r.active && r.checkIn ? Date.now() - r.checkIn : 0);
+      return `<tr class="border-b border-neutral-900"><td class="py-2 pr-2 font-medium text-white">${name}</td><td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td><td class="py-2 pr-2">${r.active ? `<span class="text-orange-400 font-semibold">● Online</span>` : `<span class="text-neutral-500">Checked Out</span>`}</td><td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td></tr>`;
+    }).join("")}</tbody>
+  </table>`;
+}
+
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  if (!state.logs.length) return showToast("No logs to export.", "error");
+  const headers = ["Timestamp", "Employee", "Store", "Action", "Lat", "Lng", "Distance(m)", "Geofence"];
+  const rows = state.logs.map(l => [
+    new Date(l.timestamp).toLocaleString().replace(/,/g, ""),
+    l.employeeName,
+    l.storeCode,
+    l.action,
+    l.lat,
+    l.lng,
+    l.distanceM ?? "",
+    l.geofenceStatus
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
+  a.download = `hanumant-attendance-${getLocalDateStr()}.csv`;
+  a.click();
+});
+
+function renderAll() {
+  renderLiveHours();
+  const selectedDate = document.getElementById("adminDateFilter").value || getLocalDateStr();
+  const filteredLogs = state.logs.filter(l => getLocalDateStr(l.timestamp) === selectedDate);
+  const filteredManual = state.manualLogs.filter(l => l.date === selectedDate);
+  document.getElementById("adminTotalEmp").textContent = state.employees.length;
+  document.getElementById("adminLeavesToday").textContent = state.requests.filter(r => r.date === selectedDate && r.status === 'Approved').length;
+  document.getElementById("adminPendingRequests").textContent = state.requests.filter(r => r.status === 'Pending').length;
+  const presentSet = new Set();
+  filteredLogs.forEach(l => presentSet.add(l.employeeName));
+  filteredManual.forEach(m => presentSet.add(m.employeeName));
+  document.getElementById("adminPresentToday").textContent = presentSet.size;
+  const selEmp = document.getElementById("adminEmpSelect").value;
+  const empSelect = document.getElementById("adminEmpSelect");
+  if (empSelect.options.length === 1) {
+    state.employees.forEach(e => {
+      const opt = document.createElement("option");
+      opt.value = e.name;
+      opt.textContent = e.name;
+      empSelect.appendChild(opt);
+    });
+  }
+  if (selEmp !== "ALL") {
+    const stats = calculateDurations(selEmp);
+    document.getElementById("kpiTotal").textContent = `${stats.total} Days`;
+    document.getElementById("kpiFull").textContent = stats.full;
+    document.getElementById("kpiHalf").textContent = stats.half;
+  } else {
+    document.getElementById("kpiTotal").textContent = "-";
+    document.getElementById("kpiFull").textContent = "-";
+    document.getElementById("kpiHalf").textContent = "-";
+  }
+  document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th class="py-2">Status</th><th></th></tr></thead>
+    <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
+      <td class="py-2 font-semibold text-orange-400">${s.code}</td>
+      <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
+      <td class="py-2 text-neutral-300">${s.radius}m</td>
+      <td class="py-2">${s.status}</td>
+      <td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+  document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials (ID/Role/Shift)</th><th class="py-2">Store</th><th></th></tr></thead>
+    <tbody>${state.employees.map(e => {
+      const c = parseStaffRole(e.role);
+      return `<tr class="border-b border-neutral-900">
+        <td class="py-2 font-medium text-white">${e.name}</td>
+        <td class="py-2">
+          <span class="font-mono text-[11px] text-neutral-300">${c.loginId}</span>
+          <span class="mx-1 text-neutral-500">|</span>
+          <span class="text-orange-300 text-xs">${c.role || 'General Staff'}</span>
+          <span class="mx-1 text-neutral-500">|</span>
+          <span class="text-neutral-400 text-xs">${c.shift || 'Morning'}</span>
+        </td>
+        <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
+        <td class="py-2 text-right space-x-2">
+          <button onclick="editEmp('${e.id}')" class="text-orange-400 hover:underline">Edit</button>
+          <button onclick="resetEmpPass('${e.id}')" class="text-amber-400 hover:underline">Reset Pass</button>
+          <button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button>
+        </td>
+      </tr>`;
+    }).join("")}</tbody>
+  </table>`;
+  document.getElementById("requestsTable").innerHTML = !state.requests.length ? `<p class="text-xs text-neutral-500">No requests.</p>` : `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Employee</th><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Status</th><th></th></tr></thead>
+    <tbody>${state.requests.map(r => `<tr class="border-b border-neutral-900">
+      <td class="py-2 font-medium text-white">${r.employeeName}</td>
+      <td class="py-2 text-orange-400">${r.type}</td>
+      <td class="py-2 text-neutral-300">${r.date}</td>
+      <td class="py-2">${r.status}</td>
+      <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button onclick="updateRequest('${r.id}', 'Approved')" class="text-emerald-400 hover:underline">Approve</button> <button onclick="updateRequest('${r.id}', 'Rejected')" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+  const manSelect = document.getElementById("manualEmpName");
+  state.employees.forEach(e => {
+    if (![...manSelect.options].some(o => o.value === e.name)) {
+      const opt = document.createElement("option");
+      opt.value = e.name;
+      opt.textContent = e.name;
+      manSelect.appendChild(opt);
+    }
+  });
+  document.getElementById("adminLogsTable").innerHTML = !filteredLogs.length ? `<p class="text-xs text-neutral-500">No logs for this date.</p>` : `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
+    <tbody>${filteredLogs.map(l => `<tr class="border-b border-neutral-900">
+      <td class="py-2 pr-2 cursor-pointer" onclick="showPhoto('${l.photo}', '${l.employeeName} - ${l.timestamp}')">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80" />` : "—"}</td>
+      <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
+      <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-orange-400">${new Date(l.timestamp).toLocaleString()}</div></td>
+      <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null ? `(${l.distanceM}m)` : ""}</span></td>
+    </tr>`).join("")}</tbody>
+  </table>`;
+}
+
+fetchSheetData();
+</script>
 </body>
 </html>
+```
