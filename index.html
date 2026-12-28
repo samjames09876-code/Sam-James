@@ -248,17 +248,29 @@
         <div id="storesTable" class="overflow-x-auto"></div>
       </div>
 
-      <!-- EMPLOYEE ROSTER (Editable) -->
+      <!-- EMPLOYEE ROSTER (Editable with Roles & Shifts) -->
       <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-semibold text-white">Employee Roster</h3>
           <button id="addEmpBtn" class="text-xs text-orange-400 hover:underline">+ Add Staff</button>
         </div>
-        <form id="empForm" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <form id="empForm" class="hidden grid grid-cols-2 sm:grid-cols-6 gap-2">
           <input type="hidden" id="editEmpId" />
           <input id="empNameInput" type="text" placeholder="Full Name" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
           <input id="empLoginIdInput" type="text" placeholder="Login ID" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500" />
-          <input id="empRole" type="hidden" />
+          <select id="empRoleInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="Store Manager">Store Manager</option>
+            <option value="Team Leader">Team Leader</option>
+            <option value="Shift In Charge">Shift In Charge</option>
+            <option value="Inventory Manager">Inventory Manager</option>
+            <option value="Assistant Store Manager">Assistant Store Manager</option>
+            <option value="General Staff">General Staff</option>
+          </select>
+          <select id="empShiftInput" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="Morning">Morning</option>
+            <option value="Evening">Evening</option>
+            <option value="Night">Night</option>
+          </select>
           <input id="empStoreInput" type="text" placeholder="Store Code" required class="bg-black border border-neutral-800 rounded-xl px-3 py-2 text-xs uppercase text-white focus:outline-none focus:border-orange-500" />
           <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-black text-xs font-bold">Save Staff</button>
         </form>
@@ -329,12 +341,18 @@
       el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function parseCreds(roleStr) {
-      if (roleStr && roleStr.includes("|")) {
-        const [id, pass] = roleStr.split("|");
-        return { loginId: id.trim(), pass: pass.trim() };
+    // Parse role/credentials stored as JSON string or legacy format
+    function parseStaffRole(roleInput) {
+      try {
+        if (typeof roleInput === 'string' && roleInput.startsWith('{')) {
+          return JSON.parse(roleInput);
+        }
+      } catch (e) {}
+      if (roleInput && roleInput.includes("|")) {
+        const [id, pass] = roleInput.split("|");
+        return { loginId: id.trim(), pass: pass.trim(), role: "General Staff", shift: "Morning" };
       }
-      return { loginId: (roleStr || "emp").trim().toLowerCase(), pass: "1234" };
+      return { loginId: (roleInput || "emp").trim().toLowerCase(), pass: "1234", role: "General Staff", shift: "Morning" };
     }
 
     async function fetchSheetData() {
@@ -402,19 +420,19 @@
 
       if (!state.employees.length) await fetchSheetData();
       const match = state.employees.find(emp => {
-        const c = parseCreds(emp.role);
+        const c = parseStaffRole(emp.role);
         return (c.loginId.toLowerCase() === id.toLowerCase() || emp.name.toLowerCase() === id.toLowerCase()) && c.pass === pass;
       });
 
       if (!match) return showToast("Invalid Login ID or Password.", "error");
 
-      const c = parseCreds(match.role);
+      const c = parseStaffRole(match.role);
       if (c.pass === "1234") {
         document.getElementById("passwordModal").classList.remove("hidden");
         return;
       }
 
-      currentUser = { isAdmin: false, id: match.id, name: match.name, role: match.role, storeCode: match.storeCode };
+      currentUser = { isAdmin: false, id: match.id, name: match.name, role: c.role, shift: c.shift, storeCode: match.storeCode };
       document.getElementById("checkInStoreCode").value = match.storeCode || "Unassigned";
       document.getElementById("loggedUserHeading").textContent = `Hi Welcome, ${match.name}`;
       updateView();
@@ -428,12 +446,15 @@
       if (newPass !== confirmPass) return showToast("Passwords do not match.", "error");
       const id = document.getElementById("loginIdInput").value.trim();
       const match = state.employees.find(emp => {
-        const c = parseCreds(emp.role);
+        const c = parseStaffRole(emp.role);
         return c.loginId.toLowerCase() === id.toLowerCase();
       });
+      const c = parseStaffRole(match.role);
+      const updatedCreds = JSON.stringify({ loginId: c.loginId, pass: newPass, role: c.role, shift: c.shift });
+      
       await postSheet({
         type: "save_employee",
-        data: { id: match.id, name: match.name, role: `${match.loginId}|${newPass}`, storeCode: match.storeCode }
+        data: { id: match.id, name: match.name, role: updatedCreds, storeCode: match.storeCode }
       });
       document.getElementById("passwordModal").classList.add("hidden");
       showToast("Password updated! Please login again.", "success");
@@ -600,19 +621,41 @@
 
     document.getElementById("addEmpBtn").addEventListener("click", () => {
       const f = document.getElementById("empForm");
-      f.classList.toggle("hidden");
+      if (f.classList.contains("hidden")) {
+        document.getElementById("editEmpId").value = "";
+        document.getElementById("empNameInput").value = "";
+        document.getElementById("empLoginIdInput").value = "";
+        document.getElementById("empRoleInput").value = "General Staff";
+        document.getElementById("empShiftInput").value = "Morning";
+        document.getElementById("empStoreInput").value = "";
+        f.classList.remove("hidden");
+      } else {
+        f.classList.add("hidden");
+      }
     });
 
     document.getElementById("empForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const loginId = document.getElementById("empLoginIdInput").value.trim();
-      const pass = "1234";
+      const role = document.getElementById("empRoleInput").value;
+      const shift = document.getElementById("empShiftInput").value;
+      
+      const existing = state.employees.find(e => parseStaffRole(e.role).loginId === loginId && e.id !== document.getElementById("editEmpId").value);
+      if (existing) return showToast("This Login ID already exists.", "error");
+
+      const credsObj = JSON.stringify({
+        loginId: loginId,
+        pass: "1234",
+        role: role,
+        shift: shift
+      });
+
       await postSheet({
         type: "save_employee",
         data: {
           id: document.getElementById("editEmpId").value || "e_" + Date.now(),
           name: document.getElementById("empNameInput").value.trim(),
-          role: `${loginId}|${pass}`,
+          role: credsObj,
           storeCode: document.getElementById("empStoreInput").value.trim().toUpperCase()
         }
       });
@@ -621,6 +664,19 @@
       showToast("Employee saved.", "success");
       setTimeout(fetchSheetData, 800);
     });
+
+    window.editEmp = async (id) => {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      const creds = parseStaffRole(emp.role);
+      document.getElementById("editEmpId").value = emp.id;
+      document.getElementById("empNameInput").value = emp.name;
+      document.getElementById("empLoginIdInput").value = creds.loginId;
+      document.getElementById("empRoleInput").value = creds.role || "General Staff";
+      document.getElementById("empShiftInput").value = creds.shift || "Morning";
+      document.getElementById("empStoreInput").value = emp.storeCode;
+      document.getElementById("empForm").classList.remove("hidden");
+    };
 
     window.deleteEmp = async (id) => {
       await postSheet({ type: "delete_employee", id });
@@ -806,14 +862,23 @@
         </tr>`).join("")}</tbody></table>`;
 
       document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
-        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials</th><th class="py-2">Store</th><th></th></tr></thead>
+        <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials (ID/Role/Shift)</th><th class="py-2">Store</th><th></th></tr></thead>
         <tbody>${state.employees.map(e => {
-          const c = parseCreds(e.role);
+          const c = parseStaffRole(e.role);
           return `<tr class="border-b border-neutral-900">
             <td class="py-2 font-medium text-white">${e.name}</td>
-            <td class="py-2 font-mono text-[11px] text-neutral-300">${c.loginId}</td>
+            <td class="py-2">
+              <span class="font-mono text-[11px] text-neutral-300">${c.loginId}</span>
+              <span class="mx-1 text-neutral-500">|</span>
+              <span class="text-orange-300 text-xs">${c.role || 'General Staff'}</span>
+              <span class="mx-1 text-neutral-500">|</span>
+              <span class="text-neutral-400 text-xs">${c.shift || 'Morning'}</span>
+            </td>
             <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
-            <td class="py-2 text-right"><button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button></td>
+            <td class="py-2 text-right space-x-2">
+              <button onclick="editEmp('${e.id}')" class="text-orange-400 hover:underline">Edit</button>
+              <button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button>
+            </td>
           </tr>`;
         }).join("")}</tbody></table>`;
 
@@ -843,7 +908,7 @@
           <tbody>${filteredLogs.map(l => `<tr class="border-b border-neutral-900">
             <td class="py-2 pr-2 cursor-pointer" onclick="showPhoto('${l.photo}', '${l.employeeName} - ${l.timestamp}')">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80" />` : "—"}</td>
             <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
-            <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-neutral-400">${new Date(l.timestamp).toLocaleString()}</div></td>
+            <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-orange-400">${new Date(l.timestamp).toLocaleString()}</div></td>
             <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null ? `(${l.distanceM}m)` : ""}</span></td>
           </tr>`).join("")}</tbody></table>`;
     }
