@@ -91,6 +91,29 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
       <span id="clockBadge" class="text-xs font-mono text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/30"></span>
     </div>
 
+    <!-- Today's Login / Logout Status -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Today's Login & Logout Status</h3>
+        <span id="empOnlineBadge" class="text-[11px] font-semibold text-neutral-400">Not Checked In</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs">
+        <div class="bg-black border border-neutral-900 rounded-xl p-2.5">
+          <div class="text-neutral-400">Check-In</div>
+          <div id="empCheckInTime" class="font-mono font-semibold text-white mt-0.5">—</div>
+        </div>
+        <div class="bg-black border border-neutral-900 rounded-xl p-2.5">
+          <div class="text-neutral-400">Check-Out</div>
+          <div id="empCheckOutTime" class="font-mono font-semibold text-white mt-0.5">—</div>
+        </div>
+        <div class="bg-black border border-neutral-900 rounded-xl p-2.5">
+          <div class="text-neutral-400">Worked Today</div>
+          <div id="empLiveDuration" class="font-mono font-bold text-orange-300 mt-0.5">00:00:00</div>
+        </div>
+      </div>
+      <p id="empLogoutHint" class="text-[11px] text-neutral-400">Check-in to start tracking your shift duration.</p>
+    </div>
+
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-neutral-950 border border-orange-500/20 rounded-xl p-3 text-center">
         <p class="text-[11px] text-neutral-400">Total Worked</p>
@@ -164,6 +187,12 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
         </div>
         <button type="submit" class="w-full py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-bold">Submit Request</button>
       </form>
+    </div>
+
+    <!-- Employee Leave / Week Off Status Table -->
+    <div class="bg-neutral-950 border neon-border rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-white">My Leave / Week Off Requests</h3>
+      <div id="myRequestsContainer" class="overflow-x-auto"></div>
     </div>
   </section>
 
@@ -337,6 +366,11 @@ function getLocalDateStr(dateInput = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+function formatDuration(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  return `${String(Math.floor(totalSec / 3600)).padStart(2, "0")}:${String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
+}
+
 function showToast(msg, type = "info") {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -415,6 +449,9 @@ function getCurrentPosition() {
 
 setInterval(() => {
   document.getElementById("clockBadge").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  if (currentUser && !currentUser.isAdmin) {
+    renderEmpTodayStatus();
+  }
 }, 1000);
 
 document.getElementById("refreshBtn").addEventListener("click", fetchSheetData);
@@ -509,7 +546,12 @@ function updateView() {
   }
 
   syncStoreSectionPlacement();
-  if (canManageStores(currentUser)) renderAll();
+  if (currentUser && !isAdmin) {
+    renderEmpDashboard();
+  }
+  if (canManageStores(currentUser)) {
+    renderAll();
+  }
 }
 
 const video = document.getElementById("cameraVideo");
@@ -818,13 +860,85 @@ function calculateDurations(empName) {
   return { total, full, half, absents };
 }
 
+function renderEmpTodayStatus() {
+  if (!currentUser || currentUser.isAdmin) return;
+  const todayStr = getLocalDateStr();
+  const todayLogs = state.logs
+    .filter(l => l.employeeName === currentUser.name && getLocalDateStr(l.timestamp) === todayStr)
+    .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+  let firstIn = null, lastOut = null, openIn = null, totalMs = 0;
+  todayLogs.forEach(l => {
+    const ts = new Date(l.timestamp).getTime();
+    if (l.action === "Check-In") {
+      if (!firstIn) firstIn = ts;
+      openIn = ts;
+    } else if (l.action === "Check-Out") {
+      lastOut = ts;
+      if (openIn) {
+        totalMs += Math.max(0, ts - openIn);
+        openIn = null;
+      }
+    }
+  });
+
+  const liveMs = totalMs + (openIn ? Date.now() - openIn : 0);
+  const badgeEl = document.getElementById("empOnlineBadge");
+  const inEl = document.getElementById("empCheckInTime");
+  const outEl = document.getElementById("empCheckOutTime");
+  const durEl = document.getElementById("empLiveDuration");
+  const hintEl = document.getElementById("empLogoutHint");
+
+  inEl.textContent = firstIn ? new Date(firstIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
+  outEl.textContent = lastOut ? new Date(lastOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
+  durEl.textContent = formatDuration(liveMs);
+
+  if (openIn) {
+    badgeEl.textContent = "● Online";
+    badgeEl.className = "text-[11px] font-semibold text-emerald-400";
+    hintEl.textContent = "Shift active: remember to submit Check-Out when leaving.";
+  } else if (lastOut) {
+    badgeEl.textContent = "Checked Out";
+    badgeEl.className = "text-[11px] font-semibold text-orange-400";
+    hintEl.textContent = `Logged out at ${new Date(lastOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`;
+  } else {
+    badgeEl.textContent = "Not Checked In";
+    badgeEl.className = "text-[11px] font-semibold text-neutral-400";
+    hintEl.textContent = "Check-in to start tracking your shift duration.";
+  }
+}
+
+function renderEmpRequests() {
+  const host = document.getElementById("myRequestsContainer");
+  if (!host || !currentUser) return;
+  const mine = state.requests.filter(r => String(r.employeeName || "").trim().toLowerCase() === String(currentUser.name || "").trim().toLowerCase());
+  if (!mine.length) {
+    host.innerHTML = `<p class="text-xs text-neutral-500">No leave or week off requests yet.</p>`;
+    return;
+  }
+  host.innerHTML = `<table class="w-full text-xs text-left">
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Reason</th><th class="py-2 text-right">Status</th></tr></thead>
+    <tbody>${mine.map(r => {
+      const cls = r.status === "Approved" ? "text-emerald-400" : r.status === "Rejected" ? "text-red-400" : "text-amber-400";
+      return `<tr class="border-b border-neutral-900">
+        <td class="py-2 text-orange-400">${r.type}</td>
+        <td class="py-2 text-neutral-300">${r.date}</td>
+        <td class="py-2 text-neutral-400">${r.reason || "—"}</td>
+        <td class="py-2 text-right font-semibold ${cls}">${r.status}</td>
+      </tr>`;
+    }).join("")}</tbody>
+  </table>`;
+}
+
 function renderEmpDashboard() {
-  if (!currentUser) return;
+  if (!currentUser || currentUser.isAdmin) return;
   const stats = calculateDurations(currentUser.name);
   document.getElementById('empTotalDays').textContent = `${stats.total} Days`;
   document.getElementById('empFullDays').textContent = stats.full;
   document.getElementById('empHalfDays').textContent = stats.half;
   document.getElementById('empAbsents').textContent = stats.absents;
+  renderEmpTodayStatus();
+  renderEmpRequests();
 }
 
 function renderLiveHours() {
@@ -835,7 +949,7 @@ function renderLiveHours() {
   const byEmp = {};
   todayLogs.forEach(l => {
     if (!byEmp[l.employeeName]) {
-      byEmp[l.employeeName] = { store: l.storeCode, checkIn: null, totalMs: 0, active: false };
+      byEmp[l.employeeName] = { store: l.storeCode, checkIn: null, checkOut: null, totalMs: 0, active: false };
     }
     const rec = byEmp[l.employeeName];
     rec.store = l.storeCode;
@@ -843,9 +957,12 @@ function renderLiveHours() {
     if (l.action === "Check-In") {
       rec.checkIn = ts;
       rec.active = true;
-    } else if (l.action === "Check-Out" && rec.checkIn) {
-      rec.totalMs += Math.max(0, ts - rec.checkIn);
-      rec.checkIn = null;
+    } else if (l.action === "Check-Out") {
+      rec.checkOut = ts;
+      if (rec.checkIn) {
+        rec.totalMs += Math.max(0, ts - rec.checkIn);
+        rec.checkIn = null;
+      }
       rec.active = false;
     }
   });
@@ -855,16 +972,13 @@ function renderLiveHours() {
     el.innerHTML = `<p class="text-xs text-neutral-500">No check-ins recorded today yet.</p>`;
     return;
   }
-  function formatDuration(ms) {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    return `${String(Math.floor(totalSec / 3600)).padStart(2, "0")}:${String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
-  }
   el.innerHTML = `<table class="w-full text-xs text-left">
-    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Store</th><th class="py-2 pr-2">Status</th><th class="py-2 text-right">Live Hours</th></tr></thead>
+    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Store</th><th class="py-2 pr-2">Status / Out</th><th class="py-2 text-right">Live Hours</th></tr></thead>
     <tbody>${names.map(name => {
       const r = byEmp[name];
       const liveMs = r.totalMs + (r.active && r.checkIn ? Date.now() - r.checkIn : 0);
-      return `<tr class="border-b border-neutral-900"><td class="py-2 pr-2 font-medium text-white">${name}</td><td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td><td class="py-2 pr-2">${r.active ? `<span class="text-orange-400 font-semibold">● Online</span>` : `<span class="text-neutral-500">Checked Out</span>`}</td><td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td></tr>`;
+      const outTime = r.checkOut ? new Date(r.checkOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      return `<tr class="border-b border-neutral-900"><td class="py-2 pr-2 font-medium text-white">${name}</td><td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td><td class="py-2 pr-2">${r.active ? `<span class="text-emerald-400 font-semibold">● Online</span>` : `<span class="text-neutral-400">Out ${outTime}</span>`}</td><td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td></tr>`;
     }).join("")}</tbody>
   </table>`;
 }
@@ -912,6 +1026,9 @@ function renderStoresTable() {
 
 function renderAll() {
   renderStoresTable();
+  if (currentUser && !currentUser.isAdmin) {
+    renderEmpDashboard();
+  }
 
   if (!currentUser?.isAdmin) return;
 
