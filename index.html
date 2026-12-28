@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -454,9 +455,9 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
 function updateView() {
   document.getElementById("loginView").classList.toggle("hidden", !!currentUser);
   document.getElementById("employeeView").classList.toggle("hidden", !currentUser || currentUser.isAdmin);
-  document.getElementById("adminView").classList.toggle("hidden", !currentUser || !currentUser.isAdmin);
+  document.getElementById("adminView").classList.toggle("hidden", !currentUser || (!currentUser.isAdmin && currentUser.role !== 'Team Leader'));
   document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
-  if (currentUser && currentUser.isAdmin) renderAll();
+  if (currentUser && (currentUser.isAdmin || currentUser.role === 'Team Leader')) renderAll();
 }
 
 const video = document.getElementById("cameraVideo");
@@ -651,7 +652,7 @@ document.getElementById("empForm").addEventListener("submit", async (e) => {
   document.getElementById("empForm").classList.add("hidden");
   showToast("Employee saved.", "success");
   setTimeout(fetchSheetData, 800);
-});
+};
 
 window.editEmp = async (id) => {
   const emp = state.employees.find(e => e.id === id);
