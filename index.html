@@ -46,7 +46,7 @@
       </form>
     </section>
 
-    <!-- EMPLOYEE CHECK-IN VIEW -->
+    <!-- EMPLOYEE CHECK-IN & FULL MONTH DASHBOARD VIEW -->
     <section id="employeeView" class="hidden space-y-4">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
         <div class="flex items-center justify-between gap-2">
@@ -85,6 +85,40 @@
         <button id="submitAttendanceBtn" type="button" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold shadow-sm">Submit Attendance</button>
         <p id="gpsStatusText" class="text-[11px] text-slate-500 text-center">Live GPS location and photo are captured on submit (requires HTTPS).</p>
       </div>
+
+      <!-- EMPLOYEE FULL MONTH DASHBOARD -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">My Full Month Login Dashboard</h3>
+            <p id="empLoginIdSubtitle" class="text-xs text-slate-500">Login ID: —</p>
+          </div>
+          <input id="empMonthPicker" type="month" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">Today Live Hours</p>
+            <p id="empTodayLive" class="text-sm sm:text-base font-mono font-bold text-orange-600 mt-0.5">00:00:00</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">Month Login Days</p>
+            <p id="empMonthDays" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+            <p class="text-[11px] text-slate-500">Month Total Hours</p>
+            <p id="empMonthHours" class="text-sm sm:text-base font-mono font-bold text-slate-900 mt-0.5">00:00:00</p>
+          </div>
+        </div>
+
+        <div id="empMonthTable" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- EMPLOYEE RECENT LOGS -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <h3 class="text-sm font-semibold text-slate-900">My Recent Check-Ins &amp; Check-Outs</h3>
+        <div id="empRecentLogs" class="overflow-x-auto"></div>
+      </div>
     </section>
 
     <!-- ADMIN VIEW -->
@@ -97,7 +131,6 @@
         <button id="exportCsvBtn" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-white">Export CSV</button>
       </div>
 
-      <!-- PER-LOGIN ID SUMMARY & DAILY HISTORY -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-semibold text-slate-900">Per-Login ID Summary &amp; Daily Login / Logout</h3>
@@ -106,7 +139,6 @@
         <div id="liveHoursTable" class="overflow-x-auto"></div>
       </div>
 
-      <!-- STORE CODES -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <h3 class="text-sm font-semibold text-slate-900">Store Codes &amp; Geofence Rules</h3>
         <form id="storeForm" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -121,7 +153,6 @@
         <div id="storesTable" class="overflow-x-auto"></div>
       </div>
 
-      <!-- EMPLOYEE ROSTER -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <h3 class="text-sm font-semibold text-slate-900">Employee Roster</h3>
         <form id="empForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -135,7 +166,6 @@
         <div id="employeesTable" class="overflow-x-auto"></div>
       </div>
 
-      <!-- LOGS -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
         <h3 class="text-sm font-semibold text-slate-900">All Employee Attendance Logs</h3>
         <div id="adminLogsTable" class="overflow-x-auto"></div>
@@ -159,6 +189,10 @@
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    function getLocalMonthStr(dateInput = new Date()) {
+      return getLocalDateStr(dateInput).slice(0, 7);
     }
 
     function formatTimeOnly(ts) {
@@ -240,13 +274,18 @@
         hour: "2-digit", minute: "2-digit", second: "2-digit"
       });
       if (currentUser && currentUser.isAdmin) renderLiveHours();
+      if (currentUser && !currentUser.isAdmin) renderEmployeeDashboard();
     }, 1000);
 
     setInterval(() => {
-      if (currentUser && currentUser.isAdmin) fetchSheetData();
+      if (currentUser) fetchSheetData();
     }, 30000);
 
     document.getElementById("refreshBtn").addEventListener("click", fetchSheetData);
+
+    const monthPicker = document.getElementById("empMonthPicker");
+    monthPicker.value = getLocalMonthStr();
+    monthPicker.addEventListener("change", renderEmployeeDashboard);
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -277,7 +316,9 @@
       };
       document.getElementById("checkInStoreCode").value = match.storeCode || "";
       document.getElementById("loggedUserText").textContent = `Logged in as: ${match.name} (${currentUser.loginId})`;
+      monthPicker.value = getLocalMonthStr();
       updateView();
+      fetchSheetData();
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -294,6 +335,7 @@
       document.getElementById("adminView").classList.toggle("hidden", !currentUser || !currentUser.isAdmin);
       document.getElementById("logoutBtn").classList.toggle("hidden", !currentUser);
       if (currentUser && currentUser.isAdmin) renderAll();
+      if (currentUser && !currentUser.isAdmin) renderEmployeeDashboard();
     }
 
     function distanceMeters(lat1, lon1, lat2, lon2) {
@@ -495,6 +537,101 @@
       return { byLoginId, todayStr };
     }
 
+    function renderEmployeeDashboard() {
+      if (!currentUser || currentUser.isAdmin) return;
+      const loginId = currentUser.loginId;
+      document.getElementById("empLoginIdSubtitle").textContent = `Login ID: ${loginId}`;
+
+      const { byLoginId, todayStr } = buildLoginIdAnalytics();
+      const empRec = byLoginId[loginId] || { days: {} };
+      const selectedMonth = monthPicker.value || getLocalMonthStr();
+      const [yearStr, monthStr] = selectedMonth.split("-");
+      const yearNum = Number(yearStr);
+      const monthNum = Number(monthStr);
+      const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+
+      const todayDay = empRec.days[todayStr];
+      const todayLiveMs = todayDay
+        ? todayDay.totalMs + (todayDay.active && todayDay.checkIn ? Date.now() - todayDay.checkIn : 0)
+        : 0;
+      document.getElementById("empTodayLive").textContent = formatDuration(todayLiveMs);
+
+      let monthDaysCount = 0;
+      let monthTotalMs = 0;
+      const rowsHtml = [];
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${yearStr}-${monthStr}-${String(day).padStart(2, "0")}`;
+        const rec = empRec.days[dateStr];
+        if (!rec) {
+          rowsHtml.push(`<tr class="border-b border-slate-100 text-slate-400">
+            <td class="py-1.5 pr-3 font-mono">${dateStr}</td>
+            <td class="py-1.5 pr-3">—</td>
+            <td class="py-1.5 pr-3">—</td>
+            <td class="py-1.5 pr-3 text-right font-mono">00:00:00</td>
+            <td class="py-1.5 text-right">No Login</td>
+          </tr>`);
+          continue;
+        }
+
+        monthDaysCount += 1;
+        const ms = rec.totalMs + (rec.active && rec.checkIn && dateStr === todayStr ? Date.now() - rec.checkIn : 0);
+        monthTotalMs += ms;
+
+        const statusBadge = rec.active
+          ? `<span class="text-emerald-600 font-semibold">● Online</span>`
+          : `<span class="text-slate-700 font-medium">Completed</span>`;
+
+        rowsHtml.push(`<tr class="border-b border-slate-100 bg-orange-50/30">
+          <td class="py-1.5 pr-3 font-mono font-semibold text-slate-900">${dateStr}</td>
+          <td class="py-1.5 pr-3 text-slate-800">${formatTimeOnly(rec.firstIn)}</td>
+          <td class="py-1.5 pr-3 text-slate-800">${formatTimeOnly(rec.lastOut)}</td>
+          <td class="py-1.5 pr-3 text-right font-mono font-semibold text-orange-600">${formatDuration(ms)}</td>
+          <td class="py-1.5 text-right">${statusBadge}</td>
+        </tr>`);
+      }
+
+      document.getElementById("empMonthDays").textContent = String(monthDaysCount);
+      document.getElementById("empMonthHours").textContent = formatDuration(monthTotalMs);
+
+      document.getElementById("empMonthTable").innerHTML = `<table class="w-full text-xs text-left">
+        <thead class="text-slate-500 border-b border-slate-200 bg-slate-50">
+          <tr>
+            <th class="py-2 pr-3">Date</th>
+            <th class="py-2 pr-3">Login Time</th>
+            <th class="py-2 pr-3">Logout Time</th>
+            <th class="py-2 pr-3 text-right">Login Hours</th>
+            <th class="py-2 text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml.join("")}</tbody>
+      </table>`;
+
+      const myLogs = state.logs
+        .filter(l => resolveLoginId(l).toLowerCase() === loginId.toLowerCase())
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 15);
+
+      document.getElementById("empRecentLogs").innerHTML = !myLogs.length
+        ? `<p class="text-xs text-slate-500">No logs recorded yet.</p>`
+        : `<table class="w-full text-xs text-left">
+          <thead class="text-slate-500 border-b border-slate-200 bg-slate-50">
+            <tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Location</th></tr>
+          </thead>
+          <tbody>${myLogs.map(l => {
+            const hasCoords = l.lat !== undefined && l.lng !== undefined && l.lat !== "" && l.lng !== "";
+            const mapsLink = hasCoords
+              ? `<a href="https://maps.google.com/?q=${l.lat},${l.lng}" target="_blank" class="text-orange-600 underline font-mono text-[11px]">${l.lat}, ${l.lng}</a>`
+              : "—";
+            return `<tr class="border-b border-slate-100">
+              <td class="py-2 pr-2">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-slate-300" />` : "—"}</td>
+              <td class="py-2 pr-2"><div class="font-semibold text-slate-900">${l.action}</div><div class="text-[11px] text-slate-500">${new Date(l.timestamp).toLocaleString()}</div></td>
+              <td class="py-2">${mapsLink}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`;
+    }
+
     function renderLiveHours() {
       const el = document.getElementById("liveHoursTable");
       const { byLoginId, todayStr } = buildLoginIdAnalytics();
@@ -585,6 +722,7 @@
 
     function renderAll() {
       renderLiveHours();
+      renderEmployeeDashboard();
       document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
         <thead class="text-slate-500 border-b border-slate-200 bg-slate-50"><tr><th class="py-2">Code</th><th class="py-2">Coords</th><th class="py-2">Radius</th><th></th></tr></thead>
         <tbody>${state.stores.map(s => `<tr class="border-b border-slate-100">
