@@ -37,7 +37,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
   <!-- PHOTO MODAL -->
   <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="relative max-w-lg w-full bg-neutral-900 border border-neutral-700 rounded-2xl overflow-hidden p-2">
-      <button onclick="document.getElementById('photoModal').classList.add('hidden')" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center text-base">✕</button>
+      <button id="closePhotoModalBtn" type="button" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center text-base">✕</button>
       <img id="modalImg" src="" alt="Full attendance photo" class="w-full h-auto rounded-xl object-contain max-h-[75vh]" />
       <p id="modalInfo" class="mt-2 text-center text-xs text-neutral-400"></p>
     </div>
@@ -346,6 +346,21 @@ let currentUser = null;
 let mediaStream = null;
 let capturedPhotoData = null;
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isSafeImageSrc(src) {
+  if (typeof src !== "string") return false;
+  const trimmed = src.trim();
+  return /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed) || /^https?:\/\//i.test(trimmed);
+}
+
 function getNormalizedRole(user) {
   return String(user?.role || "").trim().toLowerCase();
 }
@@ -360,6 +375,7 @@ function canManageStores(user) {
 
 function getLocalDateStr(dateInput = new Date()) {
   const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "";
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
@@ -373,6 +389,7 @@ function formatDuration(ms) {
 
 function showToast(msg, type = "info") {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = msg;
   el.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border " + (type === "error" ? "bg-red-950 border-red-700 text-red-200" : type === "success" ? "bg-orange-950 border-orange-500 text-orange-200" : "bg-neutral-900 border-neutral-700 text-neutral-100");
   el.classList.remove("hidden");
@@ -382,20 +399,26 @@ function showToast(msg, type = "info") {
 
 function parseStaffRole(roleInput) {
   try {
-    if (typeof roleInput === 'string' && roleInput.startsWith('{')) {
-      return JSON.parse(roleInput);
+    if (typeof roleInput === 'string' && roleInput.trim().startsWith('{')) {
+      const parsed = JSON.parse(roleInput);
+      return {
+        loginId: String(parsed.loginId || "emp").trim(),
+        pass: String(parsed.pass || "1234").trim(),
+        role: String(parsed.role || "General Staff").trim(),
+        shift: String(parsed.shift || "Morning").trim()
+      };
     }
   } catch (e) {}
-  if (roleInput && roleInput.includes("|")) {
+  if (typeof roleInput === 'string' && roleInput.includes("|")) {
     const [id, pass] = roleInput.split("|");
-    return { loginId: id.trim(), pass: pass.trim(), role: "General Staff", shift: "Morning" };
+    return { loginId: (id || "emp").trim(), pass: (pass || "1234").trim(), role: "General Staff", shift: "Morning" };
   }
-  return { loginId: (roleInput || "emp").trim().toLowerCase(), pass: "1234", role: "General Staff", shift: "Morning" };
+  return { loginId: String(roleInput || "emp").trim().toLowerCase(), pass: "1234", role: "General Staff", shift: "Morning" };
 }
 
 async function fetchSheetData() {
   const statusEl = document.getElementById("syncStatus");
-  statusEl.textContent = "Syncing...";
+  if (statusEl) statusEl.textContent = "Syncing...";
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
@@ -416,12 +439,12 @@ async function fetchSheetData() {
       manualLogs: data.manualLogs || [],
       requests: data.requests || []
     };
-    statusEl.textContent = `Synced · ${state.logs.length} logs`;
+    if (statusEl) statusEl.textContent = `Synced · ${state.logs.length} logs`;
     renderAll();
   } catch (err) {
     const reason = err?.name === "AbortError" ? "Timeout" : (err?.message || "Network/CORS error");
     console.error("fetchSheetData failed:", err);
-    statusEl.textContent = `Sync error: ${reason}`;
+    if (statusEl) statusEl.textContent = `Sync error: ${reason}`;
   } finally {
     clearTimeout(timeoutId);
   }
@@ -448,13 +471,21 @@ function getCurrentPosition() {
 }
 
 setInterval(() => {
-  document.getElementById("clockBadge").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const clockEl = document.getElementById("clockBadge");
+  if (clockEl) {
+    clockEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
   if (currentUser && !currentUser.isAdmin) {
     renderEmpTodayStatus();
   }
 }, 1000);
 
 document.getElementById("refreshBtn").addEventListener("click", fetchSheetData);
+document.getElementById("adminDateFilter").addEventListener("change", renderAll);
+document.getElementById("adminEmpSelect").addEventListener("change", renderAll);
+document.getElementById("closePhotoModalBtn").addEventListener("click", () => {
+  document.getElementById("photoModal")?.classList.add("hidden");
+});
 
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -470,7 +501,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   if (!state.employees.length) await fetchSheetData();
   const match = state.employees.find(emp => {
     const c = parseStaffRole(emp.role);
-    return (c.loginId.toLowerCase() === id.toLowerCase() || emp.name.toLowerCase() === id.toLowerCase()) && c.pass === pass;
+    return (c.loginId.toLowerCase() === id.toLowerCase() || String(emp.name || "").toLowerCase() === id.toLowerCase()) && c.pass === pass;
   });
   if (!match) return showToast("Invalid Login ID or Password.", "error");
   const c = parseStaffRole(match.role);
@@ -495,6 +526,9 @@ document.getElementById("resetPassForm").addEventListener("submit", async (e) =>
     const c = parseStaffRole(emp.role);
     return c.loginId.toLowerCase() === id.toLowerCase();
   });
+  if (!match) {
+    return showToast("Employee record not found. Please sync and try again.", "error");
+  }
   const c = parseStaffRole(match.role);
   const updatedCreds = JSON.stringify({ loginId: c.loginId, pass: newPass, role: c.role, shift: c.shift });
   await postSheet({
@@ -607,7 +641,7 @@ document.getElementById("submitAttendanceBtn").addEventListener("click", async (
   try {
     const pos = await getCurrentPosition();
     const { latitude, longitude } = pos.coords;
-    const store = state.stores.find(s => s.code.toUpperCase() === storeCode);
+    const store = state.stores.find(s => String(s.code || "").toUpperCase() === storeCode);
     if (!store) return showToast("Store not found.", "error");
     const distanceM = distanceMeters(latitude, longitude, store.lat, store.lng);
     if (distanceM > store.radius) return showToast(`Out of range! Distance: ${distanceM}m (Max: ${store.radius}m).`, "error");
@@ -643,6 +677,7 @@ document.getElementById("submitAttendanceBtn").addEventListener("click", async (
 
 document.getElementById("requestForm").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!currentUser) return;
   await postSheet({
     type: "save_request",
     data: {
@@ -820,42 +855,66 @@ document.getElementById("manualAttendanceForm").addEventListener("submit", async
 });
 
 function showPhoto(src, info) {
-  document.getElementById('modalImg').src = src;
-  document.getElementById('modalInfo').textContent = info;
-  document.getElementById('photoModal').classList.remove('hidden');
+  const modal = document.getElementById("photoModal");
+  const img = document.getElementById("modalImg");
+  const infoEl = document.getElementById("modalInfo");
+  if (!modal || !img || !infoEl) return;
+  if (!isSafeImageSrc(src)) {
+    return showToast("Photo preview unavailable.", "error");
+  }
+  img.src = src;
+  infoEl.textContent = info || "";
+  modal.classList.remove("hidden");
 }
 
 function calculateDurations(empName) {
-  const logs = state.logs.filter(l => l.employeeName === empName);
+  const logs = state.logs
+    .filter(l => l.employeeName === empName)
+    .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
   const manual = state.manualLogs.filter(l => l.employeeName === empName);
   const dates = new Map();
+
   logs.forEach(l => {
     const d = getLocalDateStr(l.timestamp);
-    if (!dates.has(d)) dates.set(d, { checkIn: null, checkOut: null, totalMs: 0 });
-    const obj = dates.get(d);
-    if (l.action === 'Check-In') obj.checkIn = new Date(l.timestamp).getTime();
-    else if (l.action === 'Check-Out') obj.checkOut = new Date(l.timestamp).getTime();
-  });
-  let full = 0, half = 0, absents = 0;
-  dates.forEach(val => {
-    let h = 0;
-    if (val.checkIn && val.checkOut) {
-      h = (val.checkOut - val.checkIn) / 3600000;
-    } else if (val.checkIn) {
-      h = (new Date().getTime() - val.checkIn) / 3600000;
+    if (!d) return;
+    const ts = new Date(l.timestamp).getTime();
+    if (Number.isNaN(ts)) return;
+    if (!dates.has(d)) {
+      dates.set(d, { openIn: null, totalMs: 0, hasCheckIn: false, hasCheckOut: false });
     }
-    if (h >= 5) full++;
-    else if (h >= 0.1 && h < 5) half++;
+    const obj = dates.get(d);
+    if (l.action === "Check-In") {
+      obj.hasCheckIn = true;
+      if (obj.openIn === null) obj.openIn = ts;
+    } else if (l.action === "Check-Out") {
+      obj.hasCheckOut = true;
+      if (obj.openIn !== null) {
+        obj.totalMs += Math.max(0, ts - obj.openIn);
+        obj.openIn = null;
+      }
+    }
   });
+
+  let full = 0, half = 0, absents = 0;
+  const now = Date.now();
+  dates.forEach(val => {
+    const totalMs = val.totalMs + (val.openIn !== null ? Math.max(0, now - val.openIn) : 0);
+    const h = totalMs / 3600000;
+    if (h >= 5) full++;
+    else if (totalMs > 0 || val.hasCheckIn || val.hasCheckOut) half++;
+  });
+
   manual.forEach(row => {
     const d = row.date;
-    const entry = dates.has(d) ? dates.get(d) : { checkIn: null, checkOut: null };
-    if (!entry.checkIn && !entry.checkOut) {
-      if (row.status === 'Full Day') full++;
-      if (row.status === 'Half Day') half++;
-      if (row.status === 'Absent') absents++;
+    const entry = dates.get(d);
+    const hasLogAttendance = entry && (entry.totalMs > 0 || entry.openIn !== null || entry.hasCheckIn || entry.hasCheckOut);
+    if (!hasLogAttendance) {
+      if (row.status === "Full Day") full++;
+      if (row.status === "Half Day") half++;
+      if (row.status === "Absent") absents++;
     }
   });
+
   const total = full + half + absents;
   return { total, full, half, absents };
 }
@@ -889,6 +948,8 @@ function renderEmpTodayStatus() {
   const durEl = document.getElementById("empLiveDuration");
   const hintEl = document.getElementById("empLogoutHint");
 
+  if (!badgeEl || !inEl || !outEl || !durEl || !hintEl) return;
+
   inEl.textContent = firstIn ? new Date(firstIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
   outEl.textContent = lastOut ? new Date(lastOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
   durEl.textContent = formatDuration(liveMs);
@@ -921,10 +982,10 @@ function renderEmpRequests() {
     <tbody>${mine.map(r => {
       const cls = r.status === "Approved" ? "text-emerald-400" : r.status === "Rejected" ? "text-red-400" : "text-amber-400";
       return `<tr class="border-b border-neutral-900">
-        <td class="py-2 text-orange-400">${r.type}</td>
-        <td class="py-2 text-neutral-300">${r.date}</td>
-        <td class="py-2 text-neutral-400">${r.reason || "—"}</td>
-        <td class="py-2 text-right font-semibold ${cls}">${r.status}</td>
+        <td class="py-2 text-orange-400">${escapeHtml(r.type)}</td>
+        <td class="py-2 text-neutral-300">${escapeHtml(r.date)}</td>
+        <td class="py-2 text-neutral-400">${escapeHtml(r.reason || "—")}</td>
+        <td class="py-2 text-right font-semibold ${cls}">${escapeHtml(r.status)}</td>
       </tr>`;
     }).join("")}</tbody>
   </table>`;
@@ -942,6 +1003,8 @@ function renderEmpDashboard() {
 }
 
 function renderLiveHours() {
+  const el = document.getElementById("liveHoursTable");
+  if (!el) return;
   const todayStr = getLocalDateStr();
   const todayLogs = state.logs
     .filter(l => getLocalDateStr(l.timestamp) === todayStr)
@@ -967,7 +1030,6 @@ function renderLiveHours() {
     }
   });
   const names = Object.keys(byEmp);
-  const el = document.getElementById("liveHoursTable");
   if (!names.length) {
     el.innerHTML = `<p class="text-xs text-neutral-500">No check-ins recorded today yet.</p>`;
     return;
@@ -978,7 +1040,12 @@ function renderLiveHours() {
       const r = byEmp[name];
       const liveMs = r.totalMs + (r.active && r.checkIn ? Date.now() - r.checkIn : 0);
       const outTime = r.checkOut ? new Date(r.checkOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-      return `<tr class="border-b border-neutral-900"><td class="py-2 pr-2 font-medium text-white">${name}</td><td class="py-2 pr-2 text-orange-400 font-semibold">${r.store}</td><td class="py-2 pr-2">${r.active ? `<span class="text-emerald-400 font-semibold">● Online</span>` : `<span class="text-neutral-400">Out ${outTime}</span>`}</td><td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td></tr>`;
+      return `<tr class="border-b border-neutral-900">
+        <td class="py-2 pr-2 font-medium text-white">${escapeHtml(name)}</td>
+        <td class="py-2 pr-2 text-orange-400 font-semibold">${escapeHtml(r.store)}</td>
+        <td class="py-2 pr-2">${r.active ? `<span class="text-emerald-400 font-semibold">● Online</span>` : `<span class="text-neutral-400">Out ${escapeHtml(outTime)}</span>`}</td>
+        <td class="py-2 text-right font-mono font-bold text-orange-300">${formatDuration(liveMs)}</td>
+      </tr>`;
     }).join("")}</tbody>
   </table>`;
 }
@@ -995,7 +1062,7 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
     l.lng,
     l.distanceM ?? "",
     l.geofenceStatus
-  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
   a.download = `hanumant-attendance-${getLocalDateStr()}.csv`;
@@ -1003,8 +1070,10 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
 });
 
 function renderStoresTable() {
+  const host = document.getElementById("storesTable");
+  if (!host) return;
   const canDelete = Boolean(currentUser?.isAdmin);
-  document.getElementById("storesTable").innerHTML = `<table class="w-full text-xs text-left">
+  host.innerHTML = `<table class="w-full text-xs text-left">
     <thead class="text-neutral-400 border-b border-neutral-800">
       <tr>
         <th class="py-2">Code</th>
@@ -1015,13 +1084,44 @@ function renderStoresTable() {
       </tr>
     </thead>
     <tbody>${state.stores.map(s => `<tr class="border-b border-neutral-900">
-      <td class="py-2 font-semibold text-orange-400">${s.code}</td>
-      <td class="py-2 font-mono text-[11px] text-neutral-300">${s.lat}, ${s.lng}</td>
-      <td class="py-2 text-neutral-300">${s.radius}m</td>
-      <td class="py-2">${s.status}</td>
-      ${canDelete ? `<td class="py-2 text-right"><button onclick="deleteStore('${s.id}')" class="text-red-400 hover:underline">Delete</button></td>` : ""}
+      <td class="py-2 font-semibold text-orange-400">${escapeHtml(s.code)}</td>
+      <td class="py-2 font-mono text-[11px] text-neutral-300">${escapeHtml(s.lat)}, ${escapeHtml(s.lng)}</td>
+      <td class="py-2 text-neutral-300">${escapeHtml(s.radius)}m</td>
+      <td class="py-2">${escapeHtml(s.status)}</td>
+      ${canDelete ? `<td class="py-2 text-right"><button type="button" data-delete-store="${escapeHtml(s.id)}" class="text-red-400 hover:underline">Delete</button></td>` : ""}
     </tr>`).join("")}</tbody>
   </table>`;
+}
+
+function syncEmployeeSelectOptions(selectEl, names, includeAllOption = false) {
+  if (!selectEl) return;
+  const currentVal = selectEl.value;
+  const desired = includeAllOption ? ["ALL", ...names] : [...names];
+  const existing = [...selectEl.options].map(o => o.value);
+  const changed = desired.length !== existing.length || desired.some((v, i) => v !== existing[i]);
+  if (!changed) return;
+
+  selectEl.innerHTML = "";
+  if (includeAllOption) {
+    const allOpt = document.createElement("option");
+    allOpt.value = "ALL";
+    allOpt.textContent = "All Employees";
+    selectEl.appendChild(allOpt);
+  } else {
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = "Select Employee";
+    selectEl.appendChild(emptyOpt);
+  }
+  names.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    selectEl.appendChild(opt);
+  });
+  if (currentVal && [...selectEl.options].some(o => o.value === currentVal)) {
+    selectEl.value = currentVal;
+  }
 }
 
 function renderAll() {
@@ -1043,17 +1143,13 @@ function renderAll() {
   filteredLogs.forEach(l => presentSet.add(l.employeeName));
   filteredManual.forEach(m => presentSet.add(m.employeeName));
   document.getElementById("adminPresentToday").textContent = presentSet.size;
-  const selEmp = document.getElementById("adminEmpSelect").value;
+
+  const empNames = [...new Set(state.employees.map(e => e.name).filter(Boolean))];
   const empSelect = document.getElementById("adminEmpSelect");
-  if (empSelect.options.length === 1) {
-    state.employees.forEach(e => {
-      const opt = document.createElement("option");
-      opt.value = e.name;
-      opt.textContent = e.name;
-      empSelect.appendChild(opt);
-    });
-  }
-  if (selEmp !== "ALL") {
+  syncEmployeeSelectOptions(empSelect, empNames, true);
+  const selEmp = empSelect.value;
+
+  if (selEmp && selEmp !== "ALL") {
     const stats = calculateDurations(selEmp);
     document.getElementById("kpiTotal").textContent = `${stats.total} Days`;
     document.getElementById("kpiFull").textContent = stats.full;
@@ -1063,57 +1159,93 @@ function renderAll() {
     document.getElementById("kpiFull").textContent = "-";
     document.getElementById("kpiHalf").textContent = "-";
   }
+
   document.getElementById("employeesTable").innerHTML = `<table class="w-full text-xs text-left">
     <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Name</th><th class="py-2">Credentials (ID/Role/Shift)</th><th class="py-2">Store</th><th></th></tr></thead>
     <tbody>${state.employees.map(e => {
       const c = parseStaffRole(e.role);
+      const safeId = escapeHtml(e.id);
       return `<tr class="border-b border-neutral-900">
-        <td class="py-2 font-medium text-white">${e.name}</td>
+        <td class="py-2 font-medium text-white">${escapeHtml(e.name)}</td>
         <td class="py-2">
-          <span class="font-mono text-[11px] text-neutral-300">${c.loginId}</span>
+          <span class="font-mono text-[11px] text-neutral-300">${escapeHtml(c.loginId)}</span>
           <span class="mx-1 text-neutral-500">|</span>
-          <span class="text-orange-300 text-xs">${c.role || 'General Staff'}</span>
+          <span class="text-orange-300 text-xs">${escapeHtml(c.role || 'General Staff')}</span>
           <span class="mx-1 text-neutral-500">|</span>
-          <span class="text-neutral-400 text-xs">${c.shift || 'Morning'}</span>
+          <span class="text-neutral-400 text-xs">${escapeHtml(c.shift || 'Morning')}</span>
         </td>
-        <td class="py-2 text-orange-400 font-semibold">${e.storeCode}</td>
+        <td class="py-2 text-orange-400 font-semibold">${escapeHtml(e.storeCode)}</td>
         <td class="py-2 text-right space-x-2">
-          <button onclick="editEmp('${e.id}')" class="text-orange-400 hover:underline">Edit</button>
-          <button onclick="resetEmpPass('${e.id}')" class="text-amber-400 hover:underline">Reset Pass</button>
-          <button onclick="deleteEmp('${e.id}')" class="text-red-400 hover:underline">Delete</button>
+          <button type="button" data-edit-emp="${safeId}" class="text-orange-400 hover:underline">Edit</button>
+          <button type="button" data-reset-emp="${safeId}" class="text-amber-400 hover:underline">Reset Pass</button>
+          <button type="button" data-delete-emp="${safeId}" class="text-red-400 hover:underline">Delete</button>
         </td>
       </tr>`;
     }).join("")}</tbody>
   </table>`;
+
   document.getElementById("requestsTable").innerHTML = !state.requests.length ? `<p class="text-xs text-neutral-500">No requests.</p>` : `<table class="w-full text-xs text-left">
     <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2">Employee</th><th class="py-2">Type</th><th class="py-2">Date</th><th class="py-2">Status</th><th></th></tr></thead>
-    <tbody>${state.requests.map(r => `<tr class="border-b border-neutral-900">
-      <td class="py-2 font-medium text-white">${r.employeeName}</td>
-      <td class="py-2 text-orange-400">${r.type}</td>
-      <td class="py-2 text-neutral-300">${r.date}</td>
-      <td class="py-2">${r.status}</td>
-      <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button onclick="updateRequest('${r.id}', 'Approved')" class="text-emerald-400 hover:underline">Approve</button> <button onclick="updateRequest('${r.id}', 'Rejected')" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
-    </tr>`).join("")}</tbody>
+    <tbody>${state.requests.map(r => {
+      const safeId = escapeHtml(r.id);
+      return `<tr class="border-b border-neutral-900">
+        <td class="py-2 font-medium text-white">${escapeHtml(r.employeeName)}</td>
+        <td class="py-2 text-orange-400">${escapeHtml(r.type)}</td>
+        <td class="py-2 text-neutral-300">${escapeHtml(r.date)}</td>
+        <td class="py-2">${escapeHtml(r.status)}</td>
+        <td class="py-2 text-right space-x-2">${r.status === 'Pending' ? `<button type="button" data-req-id="${safeId}" data-req-status="Approved" class="text-emerald-400 hover:underline">Approve</button> <button type="button" data-req-id="${safeId}" data-req-status="Rejected" class="text-red-400 hover:underline">Reject</button>` : ''}</td>
+      </tr>`;
+    }).join("")}</tbody>
   </table>`;
+
   const manSelect = document.getElementById("manualEmpName");
-  state.employees.forEach(e => {
-    if (![...manSelect.options].some(o => o.value === e.name)) {
-      const opt = document.createElement("option");
-      opt.value = e.name;
-      opt.textContent = e.name;
-      manSelect.appendChild(opt);
-    }
-  });
-  document.getElementById("adminLogsTable").innerHTML = !filteredLogs.length ? `<p class="text-xs text-neutral-500">No logs for this date.</p>` : `<table class="w-full text-xs text-left">
-    <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
-    <tbody>${filteredLogs.map(l => `<tr class="border-b border-neutral-900">
-      <td class="py-2 pr-2 cursor-pointer" onclick="showPhoto('${l.photo}', '${l.employeeName} - ${l.timestamp}')">${l.photo ? `<img src="${l.photo}" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80" />` : "—"}</td>
-      <td class="py-2 pr-2"><div class="font-medium text-white">${l.employeeName}</div><div class="text-[11px] text-orange-400">${l.storeCode}</div></td>
-      <td class="py-2 pr-2"><div class="text-neutral-200">${l.action}</div><div class="text-[11px] text-orange-400">${new Date(l.timestamp).toLocaleString()}</div></td>
-      <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null ? `(${l.distanceM}m)` : ""}</span></td>
-    </tr>`).join("")}</tbody>
-  </table>`;
+  syncEmployeeSelectOptions(manSelect, empNames, false);
+
+  const logsHost = document.getElementById("adminLogsTable");
+  if (!filteredLogs.length) {
+    logsHost.innerHTML = `<p class="text-xs text-neutral-500">No logs for this date.</p>`;
+  } else {
+    logsHost.innerHTML = `<table class="w-full text-xs text-left">
+      <thead class="text-neutral-400 border-b border-neutral-800"><tr><th class="py-2 pr-2">Photo</th><th class="py-2 pr-2">Employee</th><th class="py-2 pr-2">Action / Time</th><th class="py-2">Geofence</th></tr></thead>
+      <tbody>${filteredLogs.map((l, idx) => {
+        const safePhoto = isSafeImageSrc(l.photo);
+        return `<tr class="border-b border-neutral-900">
+          <td class="py-2 pr-2">${safePhoto ? `<img data-photo-idx="${idx}" src="${escapeHtml(l.photo)}" alt="Attendance photo" class="w-10 h-10 rounded-lg object-cover border border-neutral-700 hover:opacity-80 cursor-pointer" />` : "—"}</td>
+          <td class="py-2 pr-2"><div class="font-medium text-white">${escapeHtml(l.employeeName)}</div><div class="text-[11px] text-orange-400">${escapeHtml(l.storeCode)}</div></td>
+          <td class="py-2 pr-2"><div class="text-neutral-200">${escapeHtml(l.action)}</div><div class="text-[11px] text-orange-400">${escapeHtml(new Date(l.timestamp).toLocaleString())}</div></td>
+          <td class="py-2"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-orange-500/20 text-orange-300">Inside ${l.distanceM !== null && l.distanceM !== undefined ? `(${escapeHtml(l.distanceM)}m)` : ""}</span></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+    logsHost.querySelectorAll("img[data-photo-idx]").forEach(img => {
+      img.addEventListener("click", () => {
+        const idx = Number(img.getAttribute("data-photo-idx"));
+        const log = filteredLogs[idx];
+        if (log) showPhoto(log.photo, `${log.employeeName} - ${log.timestamp}`);
+      });
+    });
+  }
 }
+
+// Delegated handlers for safer HTML rendering
+document.getElementById("storesTable").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-delete-store]");
+  if (btn) window.deleteStore(btn.getAttribute("data-delete-store"));
+});
+
+document.getElementById("employeesTable").addEventListener("click", (e) => {
+  const editBtn = e.target.closest("button[data-edit-emp]");
+  if (editBtn) return window.editEmp(editBtn.getAttribute("data-edit-emp"));
+  const resetBtn = e.target.closest("button[data-reset-emp]");
+  if (resetBtn) return window.resetEmpPass(resetBtn.getAttribute("data-reset-emp"));
+  const delBtn = e.target.closest("button[data-delete-emp]");
+  if (delBtn) return window.deleteEmp(delBtn.getAttribute("data-delete-emp"));
+});
+
+document.getElementById("requestsTable").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-req-id]");
+  if (btn) window.updateRequest(btn.getAttribute("data-req-id"), btn.getAttribute("data-req-status"));
+});
 
 fetchSheetData();
 </script>
