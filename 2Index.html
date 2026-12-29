@@ -29,7 +29,7 @@
   </div>
 
   <!-- Navigation Tab Bar (Hidden until login) -->
-  <nav id="navBar" class="max-w-4xl mx-auto mt-3 hidden items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+  <nav id="navBar" class="hidden max-w-4xl mx-auto mt-3 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
     <button data-tab="tab1" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-orange-600 text-white transition">My Attendance & Check-In</button>
     <button data-tab="tab2" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-gray-600 hover:bg-gray-100 transition">Roster & Photo Upload</button>
     <button data-tab="tab3" class="tab-btn px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap text-gray-600 hover:bg-gray-100 transition">Attendance Ledger & CSV</button>
@@ -454,7 +454,6 @@ jobs:
 </main>
 
 <script>
-// State Management
 let state = {
   currentUser: null,
   storeCoords: { lat: 12.971599, lng: 77.594566, radius: 200 },
@@ -481,7 +480,6 @@ let state = {
   ]
 };
 
-// Tab Switching
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => {
@@ -496,7 +494,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
-// Login Handlers
 document.getElementById('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('loginIdInput').value.trim();
@@ -506,7 +503,6 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
 
   if (user) {
     state.currentUser = user;
-    // Hide Login, Show Navigation and Dashboard Wrapper
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('navBar').classList.remove('hidden');
     document.getElementById('dashboardView').classList.remove('hidden');
@@ -533,7 +529,6 @@ function initDashboard() {
   renderLedger();
 }
 
-// Verification Flow Handlers
 function generateCaptcha() {
   const num1 = Math.floor(Math.random() * 9) + 1;
   const num2 = Math.floor(Math.random() * 9) + 1;
@@ -549,7 +544,7 @@ document.getElementById('verifyGpsBtn').addEventListener('click', () => {
       const lat2 = state.storeCoords.lat;
       const lon2 = state.storeCoords.lng;
       
-      const R = 6371e3; // metres
+      const R = 6371e3;
       const φ1 = lat1 * Math.PI/180;
       const φ2 = lat2 * Math.PI/180;
       const Δφ = (lat2-lat1) * Math.PI/180;
@@ -608,7 +603,7 @@ document.getElementById('captureFaceBtn').addEventListener('click', () => {
   logAudit('INFO', `Face Matched for ${state.currentUser.name}`);
 });
 
-document.getElementById('checkInBtn').addEventListener('click', () => {
+document.getElementById('checkInBtn').addEventListener('click', function() {
   const ans = document.getElementById('mathCaptchaAnswer').value;
   const blinked = document.getElementById('blinkCheckbox').checked;
 
@@ -619,8 +614,8 @@ document.getElementById('checkInBtn').addEventListener('click', () => {
   document.getElementById('kpiStatus').textContent = "Present (Checked In)";
   document.getElementById('kpiPresent').textContent = parseInt(document.getElementById('kpiPresent').textContent) + 1;
   document.getElementById('kpiTimer').textContent = "00:00:00";
+  this.disabled = true;
   
-  // Timer Start
   let seconds = 0;
   setInterval(() => {
     seconds++;
@@ -635,8 +630,6 @@ document.getElementById('checkInBtn').addEventListener('click', () => {
   logAudit('INFO', `Check-In executed by ${state.currentUser.name}`);
 });
 
-document.getElementById('checkInBtn').addEventListener('click', function() { this.disabled = true; });
-
 function addDailyLog(action) {
   const list = document.getElementById('dailyLogsList');
   if(list.querySelector('li.italic')) list.innerHTML = '';
@@ -646,7 +639,6 @@ function addDailyLog(action) {
   list.appendChild(li);
 }
 
-// Tab 2 Handlers
 document.getElementById('empForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('empLoginId').value;
@@ -746,7 +738,6 @@ window.removeStore = (id) => {
   logAudit('INFO', `Store removed`);
 };
 
-// Tab 3 Ledger
 function renderLedger() {
   const tbody = document.getElementById('ledgerTableBody');
   tbody.innerHTML = '';
@@ -781,7 +772,6 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
   logAudit('INFO', 'CSV Report Exported');
 });
 
-// Tab 4 Handlers
 document.getElementById('runTestsBtn').addEventListener('click', () => {
   const resBox = document.getElementById('testResults');
   resBox.classList.remove('hidden');
@@ -826,7 +816,6 @@ function logAudit(type, msg) {
   box.innerHTML += `<div class="${colorClass}">[${time}] ${type} ${msg}</div>`;
   box.scrollTop = box.scrollHeight;
 }
-
 </script>
 </body>
 </html>
